@@ -26,7 +26,7 @@ import build  # noqa: E402
 
 HAS_PAGE = (SRC / "my-goal" / "serve.py").exists()
 KEY = "test_" + "k3y" * 10
-MODULES = ["coach", "audio", "fitlib", "health", "notes", "page", "pictures", "plan", "reminders", "safety", "schedule", "stages", "state", "voice", "write_data"]
+MODULES = ["coach", "audio", "cravings", "fitlib", "health", "notes", "page", "pictures", "plan", "reminders", "safety", "schedule", "stages", "state", "voice", "write_data"]
 
 STAGES = {
     "01_opening": "goal_area: walk every morning\ncurrent_situation: not walking\ntried_before: a week in spring",
@@ -55,6 +55,7 @@ class Case(unittest.TestCase):
         sys.path.insert(0, str(self.dir))
         self.c = importlib.import_module("coach")
         self.S, self.R, self.V, self.A, self.P = (sys.modules[m] for m in ("state", "reminders", "voice", "audio", "page"))
+        self.real_now = self.S.now
         self.at(2027, 3, 1, 10)
         self.jobs = []
         self.R.run_job = self.fake_reminders
@@ -66,7 +67,7 @@ class Case(unittest.TestCase):
         self.tmp.cleanup()
 
     def at(self, *a):
-        self.c.now = lambda: dt.datetime(*a)
+        self.c.now = self.S.now = lambda: dt.datetime(*a)
 
     def fake_reminders(self, job):
         self.jobs.append(json.loads(json.dumps(job)))
@@ -1104,6 +1105,414 @@ class Health(Case):
         self.assertIn("STAGE 08", self.go("save"))
 
 
+class Cravings(Case):
+    """The picture switch: offered whenever a craving matters, and in seconds when one is here now."""
+    GUIDE = "# The picture switch: for cravings and urges"
+    PAIR = {"obstacle": "A craving comes", "solution": "I jump to the bridge, with the geese"}
+
+    def smoker(self, **more):
+        self.session1(until="07_action-plan")
+        self.answer(goal_area="stop smoking", caution=["smoking"], **more)
+        self.go("next")
+
+    def finish(self, *obstacles):
+        self.answer(steps=[{"what": "Morning without one", "when": "Every day"}], goal_step=1, obstacles=[self.PAIR, *obstacles], confidence_2=60, cravings_buster_used=True,
+                    three_lines={"what": "w", "why": "w", "how": "h"}, can_because="x", helper="none")
+        self.go("save")
+        self.write("08_cue-habit")
+        text = self.go("save")
+        (self.dir / "me/practice/practice-script.md").write_text(SCRIPT, encoding="utf-8")
+        self.go("save")
+        return text
+
+    def test_printed_only_when_it_fits(self):
+        for goal, want in (("stop vaping", True), ("eat fewer snacks", True), ("scroll less at night", True), ("give up gambling", True), ("cook at home", False),
+                           ("drink more water", False), ("walk every morning", False)):
+            self.tearDown(); self.setUp()
+            self.session1(until="07_action-plan")
+            self.answer(goal_area=goal)
+            text = self.go("next")
+            self.assertEqual(self.GUIDE in text, want, goal)
+            self.assertEqual("CRAVINGS MAY COME UP HERE" in text, want, goal)
+            self.assertIn("method/stages/11_booster/references/cravings.md", text)  # if the words are missed, the file is still named
+            self.assertLess(len(text), 28000)
+
+    def test_a_craving_in_a_note_or_an_obstacle_counts(self):
+        for a in ({"notes": "gets strong urges after dinner"}, {"obstacles": [{"obstacle": "craving chocolate", "solution": "tea"}]}):
+            self.tearDown(); self.setUp()
+            self.session1(until="07_action-plan")
+            self.answer(**a)
+            self.assertIn(self.GUIDE, self.go("next"))
+
+    def test_short_route_asks_too_and_only_once(self):
+        self.smoker(route="short")
+        text = self.go("next")
+        self.assertIn(self.GUIDE, text)
+        self.assertIn("the picture switch is the one exercise", text)
+        self.answer(cravings_buster_used=False)
+        text = self.go("next")
+        self.assertIn("Don't ask again", text)
+        self.assertNotIn("CRAVINGS MAY COME UP HERE", text)
+
+    def test_the_if_then_is_in_the_plan_the_page_and_the_summary(self):
+        self.smoker()
+        line = "A craving comes: I jump to the bridge, with the geese"
+        self.assertIn(line, self.finish())  # stage 09, for the summary
+        self.assertIn(line, (self.dir / "me/plan.md").read_text())
+        self.assertEqual(self.P.data(dt.date(2027, 3, 1))["plan"]["obstacles"], [{"obstacle": "A craving comes", "ifThen": self.PAIR["solution"]}])
+        for text in (self.go("ready"), self.go("goodbye")):
+            self.assertIn(line, text)
+            self.assertIn("I'm having a craving", text)
+        self.assertIn("HEALTH (smoking), said earlier and still true", self.go("next"))
+
+    def test_sessions_after_the_first_ask_how_it_went(self):
+        self.smoker()
+        self.finish()
+        self.at(2027, 3, 8, 9)
+        text = self.go("next")
+        for want in ("STAGE 10_session-2", self.GUIDE, "Ask how it has gone, then repeat it or adjust it", "I jump to the bridge"):
+            self.assertIn(want, text)
+        self.assertLess(len(text), 28000)
+        self.answer(**S2, cravings_buster_used=True)
+        self.go("save")
+        self.at(2027, 3, 22, 9)
+        text = self.go("next")
+        self.assertIn("STAGE 11_booster", text)
+        self.assertIn(self.GUIDE, text)
+        self.assertIn("Ask how it has gone", text)
+        self.assertLess(len(text), 28000)
+
+    def test_session_2_without_cravings_stays_as_it_was(self):
+        self.session1()
+        self.at(2027, 3, 8, 9)
+        text = self.go("next")
+        self.assertNotIn(self.GUIDE, text)
+        self.assertNotIn("CRAVINGS MAY", text)
+
+    def test_alcohol_waits_for_the_doctor(self):
+        self.session1(until="07_action-plan")
+        self.answer(goal_area="Cut down my drinking")
+        for a in ({}, {"caution": ["alcohol"]}, {"caution": ["alcohol", "smoking"]}):
+            if a:
+                self.answer(**a)
+            text = self.go("next")
+            self.assertIn("NOT FOR THIS YET (alcohol)", text)
+            self.assertEqual(self.GUIDE in text, "smoking" in a.get("caution", []))
+            self.assertIn("do the part called INSTEAD", self.go("next", "craving"))
+        self.answer(caution_talked=["alcohol"])
+        text = self.go("next")
+        self.assertNotIn("NOT FOR THIS YET", text)
+        self.assertIn(self.GUIDE, text)
+        self.assertNotIn("NOT FOR THIS YET", self.go("next", "craving"))
+
+    def test_a_craving_now_skips_everything_else(self):
+        self.smoker()
+        self.finish({"obstacle": "stress", "solution": "a walk", "craving": False})
+        self.at(2027, 3, 9, 21)  # Session 2 is due, and that can wait
+        text = self.go("next", "craving")
+        self.assertTrue(text.startswith("A CRAVING, NOW."))
+        for want in ("Robin", "You hear the geese.", "I jump to the bridge", "It often fades, not always"):
+            self.assertIn(want, text)
+        for bad in ("STAGE", "DUE NOW", "SAVED SO FAR", "Practice:", "GUIDE:", "welcome them back"):
+            self.assertNotIn(bad, text)
+        self.assertLess(len(text), 4500)
+        self.assertEqual(self.S.status()[0]["current_stage"], "10_session-2")
+
+    def test_a_craving_now_can_add_the_if_then_and_keeps_the_rest(self):
+        self.session1()
+        self.at(2027, 3, 3, 21)
+        text = self.go("next", "craving")
+        given = json.loads(re.search(r'(?m)^  (\{"obstacles".*)$', text).group(1))
+        self.assertEqual([x["obstacle"] for x in given["obstacles"]], ["Rain", "A craving comes"])
+        given["obstacles"][1]["solution"] = "I jump to the bridge"
+        self.answer(**given, notes="Craving, Wednesday evening. The switch helped")
+        self.go("page", "update")
+        self.assertEqual([x["obstacle"] for x in self.P.data(dt.date(2027, 3, 3))["plan"]["obstacles"]], ["Rain", "A craving comes"])
+        self.assertFalse((self.dir / "me/session-02/10_session-2.md").exists())
+        self.assertIn("The switch helped", self.go("next"))
+
+    def test_a_craving_now_before_there_is_a_picture_or_anything(self):
+        text = self.go("next", "craving")
+        self.assertIn("none yet", text)
+        self.assertIn("save nothing now", text)
+        self.assertFalse((self.dir / "me/status.md").exists())
+        self.session1(until="03_reasons")
+        self.assertIn("none yet", self.go("next", "craving"))
+
+    def test_a_pause_comes_before_a_craving(self):
+        self.smoker()
+        self.go("next")
+        self.go("pause-for-safety")
+        text = self.go("next", "craving")
+        self.assertIn("COACHING IS PAUSED", text)
+        self.assertNotIn("A CRAVING, NOW", text)
+        self.assertNotIn("geese", text)
+
+
+class EveryCravingLine(Case):
+    """A line can be about a craving without using any word for one, like "Sat in the van, wanting one"."""
+    GENERAL = {"obstacle": "A craving comes", "solution": "I jump to the bridge, with the geese"}
+    VAN = {"obstacle": "Sat in the van between drops, wanting one", "solution": "Cold air on the bridge first, then the geese"}
+    RAIN = {"obstacle": "It rains on Tuesday", "solution": "Hood up"}
+
+    def second(self, *obstacles, **more):
+        """Session 2 has just been saved with this list."""
+        self.session1(until="07_action-plan")
+        self.answer(goal_area="stop smoking", caution=["smoking"], steps=[{"what": "No smoking", "when": "Every day"}], goal_step=1, obstacles=[self.GENERAL],
+                    confidence_2=60, cravings_buster_used=True, three_lines={"what": "w", "why": "w", "how": "h"}, can_because="x", helper="none")
+        self.go("save")
+        self.write("08_cue-habit"); self.go("save")
+        (self.dir / "me/practice/practice-script.md").write_text(SCRIPT, encoding="utf-8")
+        self.go("save")
+        self.at(2027, 3, 8, 9)
+        self.answer(**{**S2, "obstacles": list(obstacles), "cravings_buster_used": True, **more})
+
+    def check_all(self):
+        van, general = (f'{x["obstacle"]}: {x["solution"]}' for x in (self.VAN, self.GENERAL))
+        text = self.go("next", "craving")
+        self.assertLess(text.index(van), text.index(general))  # the newest first
+        self.assertIn("(since Monday 8 March 2027)", text)
+        self.assertIn('ask only "Where are you right now?"', text)
+        for text in (self.go("goodbye"), self.go("ready")):
+            self.assertLess(text.index(van), text.index(general))
+            self.assertNotIn("Hood up", text.split("Cravings, one")[1])
+
+    def test_a_marked_line_is_there_whatever_its_words(self):
+        odd = {"obstacle": "Break time at the depot", "solution": "Tea, and phone Jo", "craving": True}
+        self.second(self.GENERAL, {**self.VAN, "craving": True}, odd, {**self.RAIN, "craving": False})
+        self.go("save")
+        self.check_all()
+        self.assertIn("Break time at the depot", self.go("goodbye"))
+        self.assertEqual({k for x in self.P.data(dt.date(2027, 3, 8))["plan"]["obstacles"] for k in x}, {"obstacle", "ifThen"})
+        self.at(2027, 3, 22, 9)
+        self.assertIn("Break time at the depot", self.go("next").split("CRAVINGS MAY MATTER HERE")[1].split("\n")[0])
+        self.answer(**CHECK, obstacles=[self.GENERAL, {k: odd[k] for k in ("obstacle", "solution")}])  # copied without its mark
+        self.go("save")
+        self.assertIn("Break time at the depot", self.go("goodbye"))
+
+    def test_a_folder_saved_before_there_were_marks(self):
+        self.second(self.GENERAL)
+        self.go("save")
+        p = self.dir / "me/session-02/10_session-2.md"
+        out, body = self.c.F.read_md(p)
+        out["obstacles"] = [self.GENERAL, self.VAN, self.RAIN]
+        p.write_text("---\n" + self.c.F.dump_yaml(out) + "---\n" + body, encoding="utf-8")
+        self.check_all()
+        self.assertIn("in case one fits better:\n  - \"It rains on Tuesday", self.go("next", "craving"))
+
+    def test_an_unclear_line_is_asked_about_once_the_switch_is_used(self):
+        self.second(self.GENERAL, self.RAIN)
+        text = self.fails("save")
+        self.assertIn('Not clear yet for: "It rains on Tuesday"', text)
+        self.assertNotIn("A craving comes", text)
+        self.answer(obstacles=[self.GENERAL, {**self.RAIN, "craving": False}])
+        self.go("save")
+
+    def test_a_mark_is_not_taken_for_their_words(self):
+        self.session1(until="07_action-plan")
+        self.answer(obstacles=[{**self.RAIN, "craving": False}])
+        self.assertNotIn("CRAVINGS MAY", self.go("next"))
+
+    def test_a_one_off_goes_when_its_day_has_passed(self):
+        self.second(self.GENERAL, {**self.RAIN, "craving": False, "date": "2027-03-09"})
+        self.go("save")
+        names = lambda day: [x["obstacle"] for x in self.P.data(day)["plan"]["obstacles"]]
+        self.assertEqual(names(dt.date(2027, 3, 8)), ["A craving comes", "It rains on Tuesday"])
+        self.assertNotIn("Hood up", self.c.notes.rehearsal())  # a recording is heard for weeks
+        self.at(2027, 3, 10, 9)
+        self.assertEqual(names(dt.date(2027, 3, 10)), ["A craving comes"])
+
+
+class LikeWithLike(Case):
+    def test_a_first_step_is_not_compared_with_the_whole_plan(self):
+        self.session1()
+        self.at(2027, 3, 8, 9)
+        text = self.go("next")
+        self.assertIn('about "keeping the first step going for a week: walk to the bridge"', text)
+        self.assertIn("about different things", text)
+        self.answer(**S2)
+        self.go("save")
+        self.assertIn("confidence_about: the whole plan, for the week ahead", (self.dir / "me/session-02/10_session-2.md").read_text(encoding="utf-8").replace('"', ""))
+        self.assertEqual([r["confidenceAbout"] for r in self.P.data(dt.date(2027, 3, 8))["ratings"]],
+                         ["keeping the first step going for a week: walk to the bridge", "the whole plan, for the week ahead"])
+        self.at(2027, 3, 22, 9)
+        text = self.go("next")
+        self.assertIn('about "the whole plan, for the week ahead"', text)
+        self.assertNotIn("about different things", text)
+        self.assertIn("about different things", self.c.notes.last_ratings("12_handover"))
+
+    def test_the_coach_can_say_what_it_was_about(self):
+        self.session1()
+        self.at(2027, 3, 8, 9)
+        self.answer(**S2, confidence_about="only the walk on Friday")
+        self.go("save")
+        self.at(2027, 3, 22, 9)
+        text = self.go("next")
+        self.assertIn('about "only the walk on Friday"', text)
+        self.assertIn("about different things", text)
+
+
+    def test_the_label_is_the_question_that_was_asked(self):
+        self.session1(until="06_commitment")
+        asked = "keeping the van clear for a week"
+        self.answer(ideas=["x"], chosen_change="Clear the van out", confidence_1=60, confidence_about=asked, commitment="will", commitment_statement="ok")
+        self.go("save")
+        self.answer(confidence_2=75)
+        self.go("next")
+        self.assertEqual(self.P.data(dt.date(2027, 3, 1))["ratings"][0]["confidenceAbout"], asked)
+        for rel in ("06_commitment", "07_action-plan"):  # as the version before this one saved it
+            p = self.dir / f"me/session-01/{rel}.md"
+            p.write_text(re.sub("(?m)^confidence_about:.*$", 'confidence_about: "the first step, for a week: clear the van out"', p.read_text(encoding="utf-8")), encoding="utf-8")
+        self.assertEqual(self.P.data(dt.date(2027, 3, 1))["ratings"][0]["confidenceAbout"], "keeping the first step going for a week: clear the van out")
+
+
+class AfterASlip(Case):
+    OFFER = {"obstacle": "Another driver offers me one", "solution": "I say no thanks", "slipped": "2027-03-04"}
+    VAN = {"obstacle": "Bored in traffic", "solution": "Radio on", "slipped": "2027-03-02"}
+
+    def test_the_recording_uses_the_latest_one(self):
+        self.session1()
+        self.at(2027, 3, 8, 9)
+        self.answer(**S2, obstacles=[self.VAN, self.OFFER, {"obstacle": "rain", "solution": "coat"}])
+        self.go("save")
+        text = self.c.notes.rehearsal()
+        self.assertIn("latest slip, so use this one, with its way round it): Another driver offers me one -> I say no thanks", text)
+        self.assertEqual(text.count("Another driver"), 1)
+        self.assertIn("behind their latest slip", self.go("audio", "check"))
+        p = self.dir / "me/practice/practice-script.md"
+        head, tail = p.read_text(encoding="utf-8").split("## The hard moment")
+        p.write_text(head + "## The hard moment" + tail.replace("You are on the bridge and you hear the geese", "Perhaps a driver offers you one.", 1), encoding="utf-8")
+        self.assertNotIn("behind their latest slip", self.go("audio", "check"))
+        self.assertEqual({k for x in self.P.data(dt.date(2027, 3, 8))["plan"]["obstacles"] for k in x}, {"obstacle", "ifThen"})
+        self.at(2027, 3, 22, 9)
+        self.answer(**CHECK, obstacles=[{k: self.OFFER[k] for k in ("obstacle", "solution")}])  # copied without the day
+        self.go("save")
+        self.assertEqual(self.c.plan.last_slip()["obstacle"], "Another driver offers me one")
+
+    def test_without_a_day_their_own_words_are_shown(self):
+        self.session1()
+        self.assertNotIn("slip", self.c.notes.rehearsal())
+        self.at(2027, 3, 8, 9)
+        self.answer(**{**S2, "barriers": "a driver offered me one"})
+        self.go("save")
+        self.at(2027, 3, 10, 9)
+        self.answer(cue_routine="the kettle")  # a change between sessions doesn't hide it
+        self.go("save")
+        self.assertIn("use the hard moment that fits it): a driver offered me one", self.c.notes.rehearsal())
+
+    def test_six_are_refused_and_never_quietly_joined(self):
+        self.session1()
+        self.at(2027, 3, 8, 9)
+        self.assertIn("The plan holds **five**", self.go("next"))
+        self.answer(**S2, obstacles=[{"obstacle": f"thing {n}", "solution": "x"} for n in range(6)])
+        self.assertIn("Never join two or leave one out without asking", self.fails("save"))
+        self.answer(obstacles=[{**self.OFFER, "slipped": "Thursday"}])
+        self.assertIn("slipped must be a real date", self.fails("save"))
+
+    def test_the_short_craving_chat_adds_nothing_to_the_picture(self):
+        self.session1()
+        self.assertIn("add nothing, not even a small detail", self.go("next", "craving"))
+
+
+class StepOnADay(Case):
+    """A step with a date, like the day they stop, gets a reminder too."""
+
+    def dated(self, way="apple"):
+        self.session1(until="07_action-plan")
+        self.write("07_action-plan", STAGES["07_action-plan"].replace("    when: Every day at seven", "    when: \"17:00\"\n    date: 2027-03-04\n  - what: Ring Jo\n    when: \"07:15\"\n    date: 2027-03-06"))
+        self.go("save")
+        self.write("08_cue-habit"); self.go("save")
+        (self.dir / "me/practice/practice-script.md").write_text(SCRIPT, encoding="utf-8")
+        self.go("save")
+        self.go("reminders", "use", way)
+        return self.go("reminders", "plan")
+
+    def test_it_is_in_the_list_and_only_added_after_a_yes(self):
+        text = self.dated()
+        self.assertIn('Thu 4 Mar 2027 at 08:00:  "Something in your plan today"   (for: Walk to the bridge)', text)
+        self.assertIn("Sat 6 Mar 2027 at 07:15", text)  # not after the step itself
+        self.assertEqual(self.jobs, [])
+        self.assertIn("No reminder here covers that", self.go("goodbye"))
+        self.go("reminders", "create", "--code", self.code())
+        added = {i["key"]: i for j in self.jobs for i in j.get("add", [])}
+        self.assertNotIn("bridge", json.dumps(added).lower())  # it can show on a locked screen
+        self.assertIn("step-2027-03-04", added)
+        text = self.go("goodbye")
+        self.assertIn("A reminder comes that day", text)
+        self.assertNotIn("No reminder here covers that", text)
+
+    def test_a_step_that_moves_takes_its_reminder_along(self):
+        self.dated()
+        self.go("reminders", "create", "--code", self.code())
+        self.at(2027, 3, 2, 9)
+        self.answer(steps=[{"what": "Walk to the bridge", "date": "2027-03-05"}], goal_step=1)
+        self.go("save")
+        text = self.go("reminders", "plan")
+        self.assertIn("Fri 5 Mar 2027 at 08:00", text)
+        self.assertIn("2 no longer needed", text)
+
+    def test_other_ways_and_not_wanted(self):
+        self.assertIn('"Something in your plan today", once, on Thu 4 Mar 2027 at 08:00', self.dated("iphone"))
+        self.assertIn("No reminder here covers that", self.go("goodbye"))
+        self.go("reminders", "imported")
+        self.assertIn("A reminder comes that day", self.go("goodbye"))
+        self.go("reminders", "use", "calendar")
+        self.go("reminders", "create", "--code", self.code())
+        self.assertIn("SUMMARY:Something in your plan today", (self.dir / "FIT Coach reminders.ics").read_text(encoding="utf-8"))
+        self.go("reminders", "step-time", "none")
+        self.assertNotIn("Something in your plan", self.go("reminders", "plan"))
+
+    def test_what_is_taken_away_is_explained(self):
+        self.dated()
+        self.go("reminders", "create", "--code", self.code())
+        self.at(2027, 3, 8, 12)
+        self.answer(**S2, steps=[{"what": "Walk to the bridge", "when": "Every day"}], goal_step=1)
+        self.go("save")
+        text = self.go("reminders", "plan")
+        self.assertRegex(text, r"Taken away: \d+ older reminders that this coach made \(\d+ whose time has passed, 1 replaced by a new one in this list")
+        self.assertIn("The person's own reminders are not touched.", text)
+
+
+class StepInTheRecording(Case):
+    def test_after_its_day_it_is_no_longer_a_start(self):
+        self.session1(until="07_action-plan")
+        self.write("07_action-plan", STAGES["07_action-plan"].replace("    when: Every day at seven", "    date: 2027-03-04"))
+        self.go("save")
+        self.write("08_cue-habit"); self.go("save")
+        p = self.dir / "me/practice/practice-script.md"
+        p.write_text(SCRIPT.replace("Imagine the next time you do it.", "Imagine the moment you start.").replace("You are on the bridge and you hear the geese", "Walk to the bridge"), encoding="utf-8")
+        self.go("save")
+        self.assertNotIn("first day", self.c.notes.rehearsal() + self.go("audio", "check"))
+        self.at(2027, 3, 8, 9)
+        self.assertNotIn("Walk to the bridge", self.c.notes.rehearsal().split("step", 1)[1].split("hard moment")[0])  # that day is over
+        self.answer(**S2, steps=[{"what": "Walk to the bridge, whatever the weather", "when": "Every day"}], goal_step=1)
+        self.go("save")
+        text = self.c.notes.rehearsal()
+        self.assertIn("Walk to the bridge, whatever the weather\n    Its first day, Thursday 4 March, has passed", text)
+        self.assertIn("still talks of starting", self.go("audio", "check"))
+
+    def test_another_step_when_that_one_is_over(self):
+        self.session1(until="07_action-plan")
+        self.write("07_action-plan", STAGES["07_action-plan"].replace("    when: Every day at seven", "    date: 2027-03-04\n  - what: Shoes by the door\n    when: Every night"))
+        self.go("save")
+        self.at(2027, 3, 8, 9)
+        self.assertEqual(self.c.plan.rehearse(), ("Shoes by the door", "2027-03-04"))
+        self.assertIn("still ahead or goes on): Shoes by the door", self.c.notes.rehearsal())
+
+
+class PretendOnThePage(Case):
+    def test_the_daily_time_says_it_is_pretend(self):
+        for test in (True, False):
+            self.tearDown(); self.setUp()
+            if test:
+                (self.dir / "TEST-MODE").touch()
+            self.session1()
+            self.go("reminders", "use", "apple")
+            self.go("reminders", "create", "--code", self.code())
+            self.assertEqual(self.P.data(dt.date(2027, 3, 1))["reminder"].get("pretend", False), test)
+            self.go("page", "update")
+
+
 class GoalStep(Case):
     def plan_with(self, **a):
         self.session1(until="07_action-plan")
@@ -1189,6 +1598,7 @@ class TestMode(Case):
 
     def test_pretend_date_only_beside_the_file(self):
         with mock.patch.dict(os.environ, {"FIT_COACH_TODAY": "2027-05-06T09:00", "FIT_COACH_TEST_MODE": "1"}):
+            self.S.now = self.real_now
             self.assertIsNone(self.S.pretend_now())
             self.assertEqual(self.S.now().date(), dt.date.today())
             (self.dir / "TEST-MODE").touch()
@@ -1382,7 +1792,7 @@ class Page(Case):
                                      "obstacles": [{"obstacle": "Rain", "ifThen": "Coat on, go to the corner"}]})
         self.assertEqual(d["cue"], {"text": "Put the kettle on"})
         self.assertNotIn("reminder", d)  # none has been added
-        self.assertEqual(d["ratings"], [{"date": "2027-03-01", "confidence": 65, "vividness": 8}])
+        self.assertEqual(d["ratings"], [{"date": "2027-03-01", "confidence": 65, "confidenceAbout": "keeping the first step going for a week: walk to the bridge", "vividness": 8}])
         self.assertEqual(d["checkins"][0], {"date": "2027-03-01", "label": "Session 1", "done": True})
 
     @unittest.skipUnless(HAS_PAGE, "my-goal/ is not here yet")

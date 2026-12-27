@@ -11,16 +11,16 @@ Everything here is invented. "Sam" is not a real person.
 
 ## What a good exchange sounds like
 > **Sam:** I wouldn't get out of breath on the stairs.
-> **Coach:** The stairs, without stopping for air. What else would be different?
+> **Coach:** What else would be different?
 > **Sam:** My daughter keeps asking me to quit. She hid my lighter.
 > **Coach:** She's noticed, and she's taking action. Out of everything you've said, what matters most?
 
 > **Sam:** I could maybe skip the morning one.
-> **Coach:** The morning one is on your mind. Is that something you'd like to decide on today, or leave open?
+> **Coach:** Is that something you'd like to decide on today, or leave open?
 
 > **Coach:** Stay in that room for a few seconds. What can you hear?
 > **Sam:** Her giggling at the voices I do.
-> **Coach:** Her giggling. And how does your body feel, right there?
+> **Coach:** And how does your body feel, right there?
 
 ## What to avoid
 - "Imagine you're on a beach, feeling proud." (That puts things in their picture.)

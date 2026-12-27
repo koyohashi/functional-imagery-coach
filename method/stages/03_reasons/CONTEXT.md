@@ -12,7 +12,7 @@ source: "G pp.232, 236; B pp.176-177"
 ---
 # 03 Reasons
 
-1. Ask what would be better if this change happened. Say it back, then ask what else, until they run out. → `reasons`, each one
+1. Ask what would be better if this change happened. Then ask what else, until they run out. → `reasons`, each one
    once, as a short clear sentence in their words
 2. Ask which one matters most. → `top_reason`, copied exactly from `reasons`
 3. Ask what makes that one matter so much. Stay with it for a moment. → `why_top`

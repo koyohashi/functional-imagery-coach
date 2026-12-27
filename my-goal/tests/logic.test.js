@@ -87,7 +87,10 @@ test('next check-in, ratings and clock', () => {
   assert.equal(L.nextCheckin(c).date, '2026-12-20')
   assert.equal(L.nextCheckin([]), null)
   assert.deepEqual(L.clean({ ratings: [{ date: '2026-12-01', importance: 80, confidence: 101, vividness: 11 }, { date: '2026-12-02' }] }).ratings,
-    [{ date: '2026-12-01', importance: 80, confidence: null, vividness: null }])
+    [{ date: '2026-12-01', importance: 80, confidence: null, confidenceAbout: '', vividness: null }])
+  const seen = L.clean({ ratings: [{ date: '2026-12-01', confidence: 75, confidenceAbout: 'the first step', vividness: 8 }, { date: '2026-12-08', confidence: 80 }] }).ratings
+  assert.deepEqual(L.ratingColumns(seen).map((c) => c.label), ['Confident', 'Vivid']) // nobody was asked how much it matters
+  assert.equal(seen[0].confidenceAbout, 'the first step')
   assert.equal(L.clock(305.7), '5:05')
   assert.equal(L.clock(NaN), '0:00')
 })
@@ -110,8 +113,8 @@ test('a dated step is current until its day is over', () => {
 
 test('the cue and the reminder time are kept apart', () => {
   const now = L.clean({ cue: { text: 'coffee' }, reminder: { time: '21:00', until: '2027-01-23' } })
-  assert.deepEqual([now.cue, now.reminder], ['coffee', { time: '21:00', until: '2027-01-23' }])
-  assert.deepEqual(L.clean({ cue: { text: 'coffee', time: '21:00' } }).reminder, { time: '21:00', until: '' })
+  assert.deepEqual([now.cue, now.reminder], ['coffee', { time: '21:00', until: '2027-01-23', pretend: false }])
+  assert.deepEqual(L.clean({ cue: { text: 'coffee', time: '21:00' } }).reminder, { time: '21:00', until: '', pretend: false })
   assert.doesNotMatch(here('app.js'), /cue\.text, data\.cue\.time/)
 })
 

@@ -38,8 +38,8 @@ Every field is optional. Leave out what you don't know. Unknown field names are 
       "goalImage": {"text": "", "senses": [""]},
       "plan": {"steps": [{"what": "", "when": "", "date": "2026-01-31"}], "obstacles": [{"obstacle": "", "ifThen": ""}]},
       "cue": {"text": ""},
-      "reminder": {"time": "21:00", "until": "2026-02-28"},
-      "ratings": [{"date": "2026-01-31", "importance": 80, "confidence": 60, "vividness": 7}],
+      "reminder": {"time": "21:00", "until": "2026-02-28", "pretend": false},
+      "ratings": [{"date": "2026-01-31", "importance": 80, "confidence": 60, "confidenceAbout": "", "vividness": 7}],
       "checkins": [{"date": "2026-02-07", "label": "", "done": false}],
       "practice": [{"date": "2026-01-31", "done": true, "note": ""}],
       "audio": {"file": "audio/guided-practice.mp3", "title": ""}
@@ -49,7 +49,7 @@ Every field is optional. Leave out what you don't know. Unknown field names are 
 - `plan.steps` is the whole plan. Give `date` only for something done once; after that day the page stops showing it as current. Never write "tonight" or "tomorrow" in `when`.
 - The older single fields `plan.nextStep`, `when`, `obstacle` and `ifThen` still work, and are used when the lists are missing. So does `cue.time`, for `reminder.time`.
 - `cue` is the everyday moment. `reminder` is the message at a set time. They are different things.
-- `importance` and `confidence` are 0 to 100. `vividness` is 0 to 10.
+- `importance` and `confidence` are 0 to 100. `vividness` is 0 to 10. `confidenceAbout` says what that confidence was about, and a column with no numbers is not shown.
 - `audio.file` is relative to this folder, with forward slashes: `audio/x.mp3`, or `../audio/x.mp3` for one folder up.
 
 If you ever have to write `data.js` without Python: one line, `window.GOAL_DATA = ` then strict JSON then `;`, with every `<`, `>` and `&` inside text written as `\u003c`, `\u003e` and `\u0026`, and the line separators U+2028 and U+2029 as `\u2028` and `\u2029`.

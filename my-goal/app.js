@@ -79,24 +79,34 @@
 
     $('ratings-sec').hidden = data.ratings.length < 2
     const cell = (v) => (v === null ? '–' : String(v))
-    $('ratings').replaceChildren(...data.ratings.map((r) => {
+    const columns = L.ratingColumns(data.ratings)
+    $('ratings-head').replaceChildren(...['Date', ...columns.map((c) => c.label)].map((x) => { const h = el('th', x); h.scope = 'col'; return h }))
+    $('ratings-note').textContent = columns.map((c) => `${c.label} is out of ${c.max}.`).join(' ')
+    $('ratings').replaceChildren(...data.ratings.flatMap((r) => {
       const row = el('tr')
       const d = el('th', fmt(r.date, { day: 'numeric', month: 'short', year: '2-digit' }))
       d.scope = 'row'
-      row.append(d, el('td', cell(r.importance)), el('td', cell(r.confidence)), el('td', cell(r.vividness)))
-      return row
+      row.append(d, ...columns.map((c) => el('td', cell(r[c.key]))))
+      if (r.confidence === null || !r.confidenceAbout) return [row]
+      const about = el('tr', undefined, 'about')
+      const what = el('td', `Confident about: ${r.confidenceAbout}`)
+      what.colSpan = columns.length + 1
+      what.dir = 'auto'
+      about.append(what)
+      row.className = 'has-about'
+      return [row, about]
     }))
   }
 
   /** The cue and the reminder are two different things, so each has its own line. */
   function drawCue() {
-    const { time, until } = data.reminder
+    const { time, until, pretend } = data.reminder
     const over = until && until < now
     const row = (label, value) => { const v = el('dd', value); v.dir = 'auto'; return [el('dt', label), v] }
     $('cue').replaceChildren(
       ...(data.cue ? row('Your cue', data.cue) : []),
       ...(over ? row('Daily reminder', `Ended on ${longDay(until)}. A check-in with Claude adds more.`)
-        : time ? row('Daily reminder', time + (until ? `, until ${longDay(until)}` : '')) : []))
+        : time ? row('Daily reminder', time + (until ? `, until ${longDay(until)}` : '') + (pretend ? '. Pretend only: this is a test copy, so nothing will arrive.' : '')) : []))
     $('cue').hidden = !$('cue').childElementCount
   }
 

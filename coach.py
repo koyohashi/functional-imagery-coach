@@ -4,6 +4,7 @@
 Answers are never put in a command. Write them in me/answers.json (see CLAUDE.md); every command files what is there.
 
   next                          what to do now (run this first, every time)
+  next craving                  they have a craving right now: the very short version
   next early                    they want the next session now, before its date
   pause-for-safety              they may be at risk: remember that coaching has stopped (reply to them first)
   resume --they-said-yes        after such a pause: they said they're okay and want to continue
@@ -25,6 +26,7 @@ Answers are never put in a command. Write them in me/answers.json (see CLAUDE.md
 
   reminders use apple|iphone|calendar|none
   reminders time HH:MM|none     the daily one       reminders checkin-time HH:MM
+  reminders step-time HH:MM|none   on a day that has a step in their plan
   reminders plan                show the exact list and a code
   reminders create --code CODE  only after they said yes
   reminders imported | status | stop | forget
@@ -46,6 +48,7 @@ if sys.version_info < (3, 9):
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 import audio  # noqa: E402
+import cravings  # noqa: E402
 import fitlib as F  # noqa: E402
 import health as H  # noqa: E402
 import notes  # noqa: E402
@@ -179,18 +182,27 @@ def goodbye() -> str:
         out.append("- This session isn't finished. They can finish it any day.")
     on, text = reminders.standing(now())
     out.append(f"- {text}" + ("" if on else " Nothing will remind them to come back, so say that plainly."))
-    ahead = [plan.show(s) for s in plan.steps() if s.get("date") and s["date"] >= today.isoformat()]
-    if ahead:
-        out.append(f"- Coming up in their plan: {'; '.join(ahead)}. No reminder here covers that, so suggest an alarm or a note in their calendar.")
+    out += [f"- {x}" for x in coming_up()]
     if schedule.closed() and due and due > today:
         out.append(f'- Next session: {plan.day_name(due)}. They open this folder in Claude and say "start".')
     else:
         out.append('- How to come back: open this folder in Claude and say "start", on any day that suits them. Don\'t give a date for a next session: '
                    "none is set until this one is finished.")
+    if x := cravings.closing():
+        out.append("- " + x)
     out.append("- One warm last line with something they said.")
     if x := H.lines(brief=True):
         out.append("Repeat the health line that is still open, in one sentence:\n" + x)
     return "\n".join(out)
+
+
+def coming_up() -> list[str]:
+    """Steps on a day ahead, and whether a reminder will come that day."""
+    today, have = now().date().isoformat(), reminders.covered(now())
+    ahead = [s for s in plan.steps() if s.get("date") and s["date"] >= today]
+    yes, no = ("; ".join(plan.show(s) for s in ahead if (s["date"] in have) is on) for on in (True, False))
+    return ([f"Coming up in their plan: {yes}. A reminder comes that day" + (" (only a pretend one)." if S.test_mode() else ".")] if yes else []) \
+        + ([f"Coming up in their plan: {no}. No reminder here covers that, so suggest an alarm or a note in their calendar."] if no else [])
 
 
 def then(text: str) -> str:
@@ -261,6 +273,8 @@ def ready() -> tuple[str, int]:
     out.append("Not finished: " + ", ".join(bad) + ". Fix it, or tell them plainly and say how to do it later." if bad
                else "The reminders are only pretend, because this is a test copy. The rest is in place." if pretend
                else "Everything they asked for is in place.")
+    if schedule.closed():
+        out += [x for x in [*coming_up(), cravings.closing()] if x]
     return "\n".join(out), 1 if bad else 0
 
 
@@ -357,6 +371,8 @@ def run(a: list[str]) -> tuple[str, int]:
 
 
 def _run(cmd: str, rest: list[str], sub: str, today: dt.date) -> tuple[str, int]:
+    if cmd == "next" and rest == ["craving"]:
+        return cravings.now(safety.gentle(today)), 0
     if cmd == "next" and rest in ([], ["early"]):
         return next_step(bool(rest)), 0
     if cmd == "health":
@@ -417,8 +433,8 @@ def _run(cmd: str, rest: list[str], sub: str, today: dt.date) -> tuple[str, int]
             text = reminders.use(rest[1])
             mark("reminders")
             return text, 0
-        if sub in ("time", "checkin-time") and len(rest) == 2:
-            return with_page(reminders.set_time("practice" if sub == "time" else "checkin", rest[1])), 0
+        if sub in ("time", "checkin-time", "step-time") and len(rest) == 2:
+            return with_page(reminders.set_time("practice" if sub == "time" else sub[:-5], rest[1])), 0
         if sub == "create" and len(rest) == 3 and rest[1] == "--code":
             return then(with_page(reminders.create(now(), rest[2]))), 0
         table = {"plan": lambda: reminders.plan(now()), "status": lambda: reminders.show_status(now()), "stop": lambda: with_page(reminders.stop()),

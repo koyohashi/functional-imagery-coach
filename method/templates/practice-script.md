@@ -22,7 +22,7 @@ If your mind wanders, that's fine. Come back to any part of the scene. [pause 6]
 
 Now come back to today, or to tomorrow if it is late. [pause 2]
 {{the step that does the goal itself, their words: Think of your next step: ...}} [pause 6]
-Imagine the moment you start. Where are you? [pause 5]
+Imagine the next time you do it. Where are you? [pause 5]
 What do you do first? [pause 6]
 Notice what you see, hear and feel as you do it. [pause 7]
 Now that step is done. How does that feel? [pause 8]

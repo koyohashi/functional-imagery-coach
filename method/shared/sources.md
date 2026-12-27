@@ -48,7 +48,7 @@ Page numbers are the printed thesis pages.
 | Six ways to respond when there is no progress | G p.240 |
 | Short check-ins | B pp.196-201; G pp.243-244 |
 | Stalled progress exercise | G pp.248-249; B pp.213-214 |
-| Craving exercise | G p.249; B p.215 |
+| Craving exercise, whenever a craving gets in the way | G pp.233, 238, 249; B pp.194, 196, 215 |
 | Month 6 session | G pp.245-246 |
 
 ## Our own additions, not from the thesis
@@ -57,6 +57,8 @@ Page numbers are the printed thesis pages.
 - The review on day 365. The trial measured people at 12 months but did not coach them then.
 - Choosing a cue when there is no plan yet.
 - The one neutral question when commitment is unclear.
+- The name "the picture switch", its line in the plan, the very short version for a craving that is there now, leaving out the craved thing,
+  and waiting with it for alcohol, medicines and drugs until they've talked to a doctor.
 - The bad-day exercise. It combines parts of the handbook (G pp.240, 243-244).
 - Making a personal practice audio. The trial gave everyone the same kind of recording.
 - The short route, the rough minutes left, and running each scene only once.

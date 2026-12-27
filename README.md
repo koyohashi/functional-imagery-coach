@@ -69,9 +69,13 @@ so it can't use your computer's voice, your Reminders app or your page. Code run
 For each one, open the folder in Claude and type "start". You can also just say what you need: "stop the reminders",
 "open my page", "I had a bad day", "how long is left?".
 
+**Giving something up?** Type "I'm having a craving" at any time. The coach skips everything else and helps you switch to your own picture, in a minute or two.
+It often helps, but not always.
+
 ## Reminders
 
-They say things like "Five quiet minutes", never what your goal is. You see the whole list before anything is added.
+They say things like "Five quiet minutes", never what your goal is. A step on a set day, like the day you stop, gets one
+that morning. You see the whole list before anything is added.
 
 **This part is new.** It has been tested with pretend reminders, not yet with the real Reminders app or an iPhone. Check that
 the first one arrives.

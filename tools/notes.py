@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 
 import audio
+import cravings
 import fitlib as F
 import health
 import page
@@ -274,6 +275,8 @@ def _file(stage: str, new: dict, left: list, note: str, today: dt.date, target: 
     gone = [k for k in dict.fromkeys((was if isinstance(was, list) else [was]) + left) if F.is_empty(out.get(k))]
     if gone:
         out["no_answer"] = gone
+    if any(k in page.CONFIDENCE and not F.is_empty(v) for k, v in new.items()) and F.is_empty(out.get("confidence_about")):
+        out["confidence_about"] = page.confidence_about(stage, out.get("chosen_change"))
     if note and f"- {note}\n" not in body:
         body = body.rstrip("\n") + f"\n- {note}\n"
     S.write_atomic(p, "---\n" + F.dump_yaml(out) + "---\n" + body)
@@ -338,7 +341,10 @@ def _setup(d: dict) -> list[str]:
 
 ALSO = {"steps": 'the whole list of {"what", "when", "date"}. date is only for something they do once: the real day, like 2026-01-31. '
                  'when is then only the time of day, or left out. For something that repeats, when is like "Tuesdays at 17:30"',
-        "obstacles": 'list of {"obstacle", "solution"}. One without its solution can be saved for now',
+        "obstacles": 'list of {"obstacle", "solution"}, five at most. One without its solution can be saved for now. '
+                     '"craving": true or false on each, if cravings matter here: is it for a craving or an urge? "date" only if it can happen on just one day: it leaves the plan after that. '
+                     '"slipped" on the one that led to a slip: the day it happened, like 2026-01-31',
+        "confidence_about": "what you asked them to rate, in a few words: \"keeping the van clear for a week\", not \"clearing the van\". In Session 2 and later, only if it wasn't the question in the steps",
         "goal_step": "the step that does the goal itself: its number in the list"}
 
 
@@ -405,12 +411,23 @@ def rehearsal() -> str:
     rows = ["For the recording:"]
     if scene:
         rows += ["  picture (use these lines, all of them if they fit):"] + ["    " + x for x in scene.split("\n")]
-    step = plan.goal_step()
+    step, began = plan.rehearse()
     if step:
-        rows.append(f"  step (it does the goal itself, so rehearse this one, not the preparation): {step}")
+        rows.append(("  step (it does the goal itself, so rehearse this one, not the preparation): " if step == plan.goal_step() else
+                     "  step (the day of the one that does the goal has passed, so use this one, which is still ahead or goes on): ") + step)
+        if began:
+            rows.append(f"    Its first day, {plan.day_name(began)}, has passed. Picture the next ordinary time they do it, never starting. It isn't known how that day went, so don't say.")
+    elif began:
+        rows.append("  step: every step's day has passed. Ask what comes next, or picture one ordinary day of keeping the goal going.")
     elif plan.steps():
         rows.append("  step: " + "; ".join(plan.show(s) for s in plan.steps()))
-    rows += [f"  hard moment: {x.get('obstacle', '')} -> {x.get('ifThen', '')}" for x in plan.snags()]
+    slip = plan.last_slip()
+    if slip:
+        rows.append(f"  hard moment (it led to their latest slip, so use this one, with its way round it): {slip['obstacle']} -> {slip.get('ifThen', '')}")
+    elif later := [p for p in S.later_files() if p.parent != S.BETWEEN]:
+        if got := F.as_text(S.field(str(later[-1].relative_to(S.ME)), "barriers")):
+            rows.append(f"  what got in the way lately, in their words (if that was a slip, use the hard moment that fits it): {got}")
+    rows += [f"  {'another ' if slip else ''}hard moment: {x.get('obstacle', '')} -> {x.get('ifThen', '')}" for x in plan.snags() if not x.get("date") and x != slip]
     cue = S.latest("cue_routine", "session-01/08_cue-habit.md")
     if cue:
         rows.append(f"  cue: {F.as_text(cue)}")
@@ -425,12 +442,15 @@ def last_ratings(stage: str) -> str:
     """The numbers from last time, so nobody has to look for them."""
     now = stages.next_output(stage)
     rows = page.ratings(skip=now.relative_to(S.ME).as_posix())
-    out = []
+    out, other = [], ""
     for key, label in (("importance", "importance (how much it matters)"), ("confidence", "confidence")):
         row = next((r for r in reversed(rows) if key in r), None)
-        out.append(f"{label} {row[key]} out of 100, on {S.long_date(row['date'])}" if row else f"{label}: no number was given")
-    return ("LAST TIME'S RATINGS: " + "; ".join(out) + ".\n"
-            "When they give the new number and it's different, say both numbers and ask what is behind the change. Then wait. Don't offer a reason of your own "
+        about = f', about "{row["confidenceAbout"]}"' if row and key == "confidence" else ""
+        out.append(f"{label} {row[key]} out of 100, on {S.long_date(row['date'])}{about}" if row else f"{label}: no number was given")
+        if about and plan.norm(row["confidenceAbout"]) != plan.norm(page.confidence_about(stage)):
+            other = f'\nThe two confidence numbers are about different things: this time it is "{page.confidence_about(stage)}". Don\'t compare them or say it went up or down. Ask only what is behind the new one.'
+    return ("LAST TIME'S RATINGS: " + "; ".join(out) + "." + other + "\n"
+            "Compare a number only with one about the same thing. If it's different, say both numbers and ask what is behind the change. Then wait. Don't offer a reason of your own "
             "before they've answered, not even a kind one, and don't explain the old number away.")
 
 
@@ -457,6 +477,8 @@ def brief(stage: str, gentle: bool = False, new_chat: bool = False) -> str:
         out.append(f"Their whole goal, which must stay in the plan beside the first step: {plan.goal()}")
         if health.must_wait():
             out.append("goal_step is not needed yet: the step is the talk with a doctor or service. Don't plan the change itself.")
+    if x := cravings.for_stage(stage):
+        out.append(x)
     if stage == "01_opening":
         out.append("If they say something that belongs later, save it now under its own name: reasons, top_reason, ideas, obstacles, helper, cue_routine.")
     if stage[:2] in ("08", "09", "10", "11"):
@@ -472,7 +494,7 @@ def brief(stage: str, gentle: bool = False, new_chat: bool = False) -> str:
         if stages.short_route():
             out.append("A GOOD PLACE TO STOP. Say so, and that the recording, reminders and page take about 10 more minutes. Offer to leave those for next "
                        "time (then: coach.py goodbye), or carry on.")
-        out += [x for x in [rehearsal()] if x]
+        out += [x for x in [rehearsal(), cravings.closing()] if x]
     if stage[:2] in ("10", "11") and plan.steps() and not plan.goal_step() and not health.must_wait():
         out.append("NO STEP DOES THE GOAL ITSELF YET, only preparation. Ask what the first time of really doing it could be. Save the whole list as steps, and that one as goal_step.")
     out.append("Everything this stage needs is printed here. To open any other file, use your Read tool, never cat or another shell command.")

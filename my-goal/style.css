@@ -108,6 +108,8 @@ table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-nu
 th, td { padding: 7px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; overflow-wrap: normal; }
 th:first-child { text-align: left; }
 thead th { font-size: 15px; color: var(--soft); }
+.has-about th, .has-about td { border-bottom: 0; padding-bottom: 0; }
+.about td { padding-top: 2px; text-align: left; color: var(--soft); }
 #ratings-sec .quiet { margin-top: 10px; }
 footer { margin-top: 44px; }
 

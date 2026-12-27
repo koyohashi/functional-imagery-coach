@@ -119,8 +119,8 @@ check_data = shape({
                    "steps": many(shape({"what": text, "when": text, "date": day}, ["what"])),
                    "obstacles": many(shape({"obstacle": text, "ifThen": text}, ["obstacle"]))}),
     "cue": shape({"text": text, "time": text}),  # time is the older place for reminder.time
-    "reminder": shape({"time": clock, "until": day}, ["time"]),
-    "ratings": many(shape({"date": day, "importance": score(100), "confidence": score(100), "vividness": score(10)}, ["date"])),
+    "reminder": shape({"time": clock, "until": day, "pretend": flag}, ["time"]),
+    "ratings": many(shape({"date": day, "importance": score(100), "confidence": score(100), "confidenceAbout": text, "vividness": score(10)}, ["date"])),
     "checkins": many(shape({"date": day, "label": text, "done": flag}, ["date"])),
     "practice": many(shape({"date": day, "done": flag, "note": text}, ["date"])),
     "audio": shape({"file": audio_path, "title": text}),

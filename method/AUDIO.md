@@ -12,7 +12,7 @@ Read tool first, and change only the lines that are different now. The old words
 - **The goal picture is the heart of it.** Use the lines of their own scene, as many as fit, not a summary of them.
 - Speak to them as "you", in the present. Short sentences. One or two per line. Easy to say aloud.
 - Keep the five sections and the `[pause N]` at the end of every line. You can drop a line or add one.
-- Only good, coming things. Mention the obstacle softly, in half a sentence, and then their own way round it.
+- Only good, coming things. Mention the obstacle softly, in half a sentence, and then their own way round it. After a slip, it is the one that led to it.
 - Keep out names and details they might not want sent to a voice service, or ask.
 - Write numbers and times as words ("seven o'clock"). No brackets, no headings other than the five.
 
@@ -22,7 +22,8 @@ back to the best part of the picture and stay there. **No cue?** Use "a quiet mo
 questions only: where are you, what do you see, what do you hear.
 
 For the step, use the one that **does the goal itself** (`goal_step`): cooking the dinner, not buying the food. They'll hear this
-for weeks, so say it in a way that stays true ("a weeknight, and you start to cook"), even if the first time has a date. If a doctor
+for weeks, so say it in a way that stays true ("a weeknight, and you start to cook"), even if the first time has a date. **It must be still ahead or
+going on.** If they've begun, picture the next ordinary time they keep it up, not the start. The helper prints which step, and if its day has passed. If a doctor
 has to be asked first, rehearse that talk, never stopping or cutting down.
 
 `coach.py audio check` says LOOK AGAIN if their picture or that step seems to be missing. Read it over, and change it if so.

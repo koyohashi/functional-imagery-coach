@@ -81,9 +81,13 @@ def use(route: str) -> str:
             "none": "No reminders. This can be changed at any time."}[route]
 
 
+def _wanted(now: dt.datetime, r: dict, daily: bool = True) -> list[dict]:
+    return schedule.wanted(now, practice_time(r) if daily else None, r.get("checkin_time", "18:00"), step_time=r.get("step_time", schedule.STEP_TIME))
+
+
 def _diff(now: dt.datetime, r: dict) -> tuple[list[dict], list[dict]]:
     """What to add, and which of our own to remove (moved, or in the past)."""
-    want = {i["key"]: i for i in schedule.wanted(now, practice_time(r), r.get("checkin_time", "18:00"))}
+    want = {i["key"]: i for i in _wanted(now, r)}
     have = r.get("items") or {}
     same = lambda k, v: (want[k]["when"].isoformat(timespec="minutes") == v["when"]
                          and (want[k]["title"] == schedule.LAST_TITLE) == bool(v.get("last")))
@@ -115,16 +119,17 @@ def plan(now: dt.datetime) -> str:
     if route in (None, "none"):
         raise S.Problem("No way of reminding has been chosen. Run: coach.py reminders use apple   (or calendar)")
     if route == "iphone":
-        r["file"] = ""
+        r.update(file="", offered=_step_days(_wanted(now, r, False)))
         r.pop("stopped", None)
         S.save(data)
         return (PRETEND + "\n\n" if S.test_mode() else "") + iphone_message(now) + "\n\nThe daily one repeats until they delete it. When they say it is done, run:  coach.py reminders imported"
     if route == "calendar":
-        add, remove = schedule.wanted(now, practice_time(r), r.get("checkin_time", "18:00")), []
+        add, remove = _wanted(now, r), []
     else:
         add, remove = _diff(now, r)
     daily = [i for i in add if i["key"].startswith("practice-")]
     checks = [i for i in add if i["key"].startswith("checkin-")]
+    steps = [i for i in add if i["key"].startswith("step-")]
     if not add and not remove:
         return "Everything is already set up. Nothing to add."
     out = ([PRETEND, ""] if S.test_mode() else []) + ["Show the person this list, exactly" + (", and say it is pretend:" if S.test_mode() else ":"), ""]
@@ -144,8 +149,14 @@ def plan(now: dt.datetime) -> str:
         out.append(f'{_day(i["when"])} at {i["when"]:%H:%M}:  "{i["title"]}"   ({i["label"]})')
     if checks:
         out.append(f"    note on each: {schedule.CHECKIN_NOTE}")
+    for i in steps:
+        out.append(f'{_day(i["when"])} at {i["when"]:%H:%M}:  "{i["title"]}"   (for: {i["label"]})')
+    if steps:
+        out.append(f"    note on each: {schedule.STEP_NOTE}")
     if remove:
-        out.append(f"Removed: {len(remove)} older reminders this coach made earlier.")
+        out.append(_removing(now, add, remove))
+    if steps:
+        out += ["", "The one for a day in their plan doesn't name the step: \"for\" is only said here. Another time, or none of those: coach.py reminders step-time HH:MM (or none), then plan again."]
     if daily:
         out += ["", f"Say this too, in your own words: the daily ones run out on {_day(last)}. "
                 + ("A new file can be made then." if route == "calendar" else "Each check-in adds more, so they only run out if a check-in is missed.")]
@@ -154,6 +165,30 @@ def plan(now: dt.datetime) -> str:
             "The words say nothing about the goal, because they can appear on a locked screen.",
             f"Only after they say yes, run:  coach.py reminders create --code {_code(add, remove)}"]
     return "\n".join(out)
+
+
+def _removing(now: dt.datetime, add: list[dict], remove: list[dict]) -> str:
+    """Whose they are, and why they go, so that nobody has to ask."""
+    new = {i["key"] for i in add}
+    past = sum(i["when"] < now.isoformat(timespec="minutes") for i in remove)
+    swapped = sum(i["when"] >= now.isoformat(timespec="minutes") and i["key"] in new for i in remove)
+    why = [f"{n} {text}" for n, text in ((past, "whose time has passed"), (swapped, "replaced by a new one in this list"), (len(remove) - past - swapped, "no longer needed")) if n]
+    return (f"Taken away: {len(remove)} older {'reminder' if len(remove) == 1 else 'reminders'} that this coach made ({', '.join(why)}). "
+            "The person's own reminders are not touched.")
+
+
+def _step_days(items: list[dict]) -> list[str]:
+    return [i["key"][5:] for i in items if i["key"].startswith("step-")]
+
+
+def covered(now: dt.datetime) -> set:
+    """The days with a step in the plan that a reminder is really in place for."""
+    r = get(S.load())
+    if r.get("stopped"):
+        return set()
+    if r.get("route") == "apple":
+        return {k[5:] for k, v in (r.get("items") or {}).items() if k.startswith("step-") and v["when"] >= now.date().isoformat()}
+    return set(r.get("step_days") or []) if r.get("imported") else set()
 
 
 def run_job(job: dict) -> dict:
@@ -228,13 +263,13 @@ def create(now: dt.datetime, code: str) -> str:
     data = S.load()
     r = get(data)
     if r.get("route") == "calendar":
-        items = schedule.wanted(now, practice_time(r), r.get("checkin_time", "18:00"))
+        items = _wanted(now, r)
         _match(code, items, [])
         r.setdefault("uid", secrets.token_hex(8))
         S.write_atomic(CALENDAR, "")
         with open(CALENDAR, "w", encoding="utf-8", newline="") as f:
-            f.write(schedule.calendar(now, r["uid"], practice_time(r), r.get("checkin_time", "18:00")))
-        r.update(file=CALENDAR.name, imported=False, until=schedule.calendar_end(now.date()).isoformat())
+            f.write(schedule.calendar(now, r["uid"], practice_time(r), r.get("checkin_time", "18:00"), r.get("step_time", schedule.STEP_TIME)))
+        r.update(file=CALENDAR.name, imported=False, offered=_step_days(items), until=schedule.calendar_end(now.date()).isoformat())
         r.pop("stopped", None)
         S.save(data)
         return ("TEST RUN: this file is pretend. Say so, and don't ask them to import it.\n" if S.test_mode() else "") + CALENDAR_STEPS
@@ -292,7 +327,8 @@ def standing(now: dt.datetime) -> tuple[bool, str]:
     until = daily_until(now)
     daily = f"every day at {practice_time(r)}" + (f" until {_day(until)}" if until else "") if daily_on(now) else ""
     checks = f"on check-in days at {r.get('checkin_time', '18:00')}" if r.get("imported") or any(k.startswith("checkin-") for k in ahead) else ""
-    return True, "Reminders are on: " + " and ".join(x for x in (daily, checks) if x) + "." + pretend
+    steps = "in the morning on days with a step in their plan" if any(d >= now.date().isoformat() for d in covered(now)) else ""
+    return True, "Reminders are on: " + " and ".join(x for x in (daily, checks, steps) if x) + "." + pretend
 
 
 def _match(code: str, add: list[dict], remove: list[dict]) -> None:
@@ -323,6 +359,7 @@ def imported() -> str:
     if "file" not in r:
         raise S.Problem("There is nothing to import yet. Run: coach.py reminders plan")
     r["imported"] = True
+    r["step_days"] = r.pop("offered", r.get("step_days") or [])
     S.save(data)
     return "Noted."
 
@@ -356,6 +393,7 @@ def stop() -> str:
                          "calendar app. This folder can't reach it.")
         r.pop("file", None)
         r.pop("imported", None)
+        r.pop("step_days", None)
     r["stopped"] = True
     S.save(data)
     if not lines and S.test_mode():
@@ -379,7 +417,7 @@ def iphone_message(now: dt.datetime) -> str:
     lines = [f'Please add these to my "{LIST_NAME}" list in Apple Reminders. Show me the list before you add them.']
     if t:
         lines.append(f'- "{schedule.PRACTICE_TITLE}", repeating every day at {t}, starting tomorrow')
-    for i in schedule.wanted(now, None, r.get("checkin_time", "18:00")):
+    for i in _wanted(now, r, False):
         lines.append(f'- "{i["title"]}", once, on {_day(i["when"])} at {i["when"]:%H:%M}')
     return (f'On the iPhone: 1. In Reminders, make a list called "{LIST_NAME}" (Claude can\'t make lists itself).\n'
             "2. Open the Claude app and paste this:\n\n" + "\n".join(lines))

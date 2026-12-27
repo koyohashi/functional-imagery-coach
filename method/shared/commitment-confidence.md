@@ -3,7 +3,8 @@
 ## Confidence, 0 to 100 (B pp.181, 183-184; G p.237)
 Ask how sure they feel that they could keep the first step going for one week. 0 is no chance, 100 is certain.
 Ask **twice** in Session 1: after they picture the first step, and again after the obstacles. Once on the short route.
-If the number changed, say both numbers and ask what made the difference. Ask before you say anything about why. **Don't tell them what caused it**: nobody can
+Both times it is the same question, so if the number changed, say both and ask what made the difference. A later session asks about the whole plan instead:
+never call that up or down from a number about the first step. Ask before you say anything about why. **Don't tell them what caused it**: nobody can
 know that from two numbers. (The handbook suggests crediting their imagination, G p.238. We leave that out.)
 
 | First answer | What to say (your own words) |

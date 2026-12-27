@@ -5,6 +5,7 @@ import datetime as dt
 import re
 from pathlib import Path
 
+import cravings
 import fitlib as F
 import health
 import plan
@@ -31,8 +32,10 @@ def guides(stage: str | None, new_chat: bool) -> str:
     out = []
     for item in want:
         name, _, section = item.partition(": ")
+        if name == "cravings" and not cravings.show_guide(stage):
+            continue
         path = next(p for p in (F.ROOT / "method" / "shared" / f"{name}.md", F.ROOT / "method" / f"{name}.md",
-                                F.ROOT / "method" / "templates" / f"{name}.md", STAGES / (stage or "") / "references" / f"{name}.md") if p.exists())
+                                F.ROOT / "method" / "templates" / f"{name}.md", F.ROOT / cravings.GUIDE if name == "cravings" else STAGES / (stage or "") / "references" / f"{name}.md") if p.exists())
         text = path.read_text(encoding="utf-8").split("\n**Sources, checked")[0].strip()
         if section:
             text = next(x for x in re.split(r"(?m)^(?=## )", text) if x.startswith(f"## {section}")).strip()
@@ -113,7 +116,7 @@ def validate(field: str, value, rule: str, later: bool = False) -> str | None:
         lo, hi = (int(x) for x in arg.split("-"))
         n = len([x for x in value if not (isinstance(x, dict) and x.get("done"))]) if field == "steps" and later else len(value)
         if n > hi or len(value) < lo:
-            return f"{field} has {n} items, but needs {lo} to {hi}. Ask which ones matter most"
+            return f"{field} has {n} items, but needs {lo} to {hi}. Ask them which ones matter most. Never join two or leave one out without asking"
         want = {"steps": ("what", "when"), "obstacles": ("obstacle", "solution")}.get(field)
         for n, x in enumerate(value, 1):
             if not want:
@@ -121,14 +124,19 @@ def validate(field: str, value, rule: str, later: bool = False) -> str | None:
             where = f'{field}, item {n} ("{F.as_text(x.get(want[0])) or F.as_text(x)}")'
             if "done" in x and not isinstance(x["done"], bool):
                 return f"{where}: done must be true or false"
-            extra = [k for k in x if k not in want + (("date", "done") if field == "steps" else ())]
+            also = ("date", "done") if field == "steps" else ("date", "craving", "slipped")
+            extra = [k for k in x if k not in want + also]
             if extra:
-                return f"{where} has {', '.join(extra)}, which would not be shown. Put those words in {want[0]}{' or when' if field == 'steps' else ''}, and use only {', '.join(want)}" \
-                       + (", date, done" if field == "steps" else "")
+                return f"{where} has {', '.join(extra)}, which would not be shown. Put those words in {want[0]}{' or when' if field == 'steps' else ''}, and use only {', '.join(want + also)}"
             if F.is_empty(x.get(want[0])):
                 return f'{where} has no {want[0]}. Write it like {{"{want[0]}": "...", "{want[1]}": "..."}}'
             if field == "obstacles" and F.is_empty(x.get("solution")):
                 return f"{where} has no solution. Ask what they'd do if it happens, and add it as solution"
+            if field == "obstacles" and not isinstance(x.get("craving", False), bool):
+                return f"{where}: craving must be true or false"
+            for k in ("date", "slipped") if field == "obstacles" else ():
+                if not F.is_empty(x.get(k)) and F.parse_date(x[k]) is None:
+                    return f"{where}: {k} must be a real date like 2026-01-31"
             if field == "steps" and not x.get("done"):
                 if F.is_empty(x.get("when")) and F.is_empty(x.get("date")):
                     return (f'{where} has no when. Ask when, and add when for something that repeats, like "Tuesdays at 17:30", or date for something they do once, '
@@ -179,6 +187,8 @@ def check(stage: str) -> tuple[list[str], dict, Path]:
             e = validate(f, out[f], str(rule), later)
             if e:
                 errors.append(e)
+    if "obstacles" in fields(c) and not F.is_empty(out.get("obstacles")) and (unsure := cravings.unmarked()):
+        errors.append('obstacles: which ones are for a craving or an urge? Write the list again with "craving": true or false on each. Not clear yet for: ' + "; ".join(unsure))
     if out.get("top_reason") and isinstance(out.get("reasons"), list):
         top = plan.norm(F.as_text(out["top_reason"]))
         said = [plan.norm(F.as_text(x)) for x in out["reasons"]]

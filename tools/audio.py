@@ -126,9 +126,14 @@ def rehearses(text: str) -> list[str]:
     scene = _stems(pictures.scene())
     if len(scene) >= 4 and len(scene & _stems(parts[2])) * 3 < len(scene):
         out.append("LOOK AGAIN: the picture section hardly uses their goal picture. Use their own scene, line by line.")
-    step = plan.goal_step()
+    step, began = plan.rehearse()
     if step and _stems(step) and not _stems(step) & _stems(parts[3]):
         out.append(f'LOOK AGAIN: the step section should rehearse the step that does the goal itself: "{step}".')
+    if began and re.search(r"(?i)\b(?:start|begin|first (?:day|time)\b)", parts[3]):
+        out.append(f"LOOK AGAIN: that step's first day, {plan.day_name(began)}, has passed, and the step section still talks of starting. Picture the next ordinary time they do it.")
+    slip = plan.last_slip()
+    if slip and not _stems(slip["obstacle"]) & _stems(parts[4]):
+        out.append(f'LOOK AGAIN: the hard moment should be the one behind their latest slip: "{slip["obstacle"]}", with their way round it: "{slip.get("ifThen", "")}".')
     return out
 
 
@@ -145,7 +150,7 @@ def approve() -> str:
 
 def made_from() -> dict:
     """What a recording made now would be about."""
-    return {"picture": pictures.current(), "scene": fingerprint(pictures.scene()), "step": plan.goal_step(),
+    return {"picture": pictures.current(), "scene": fingerprint(pictures.scene()), "step": plan.rehearse()[0],
             "cue": F.as_text(S.latest("cue_routine", "session-01/08_cue-habit.md"))}
 
 

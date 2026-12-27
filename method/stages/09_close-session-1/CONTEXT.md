@@ -15,8 +15,8 @@ source: "G p.239; B p.186; Ch.4 p.86; App. D p.219"
 
 `coach.py recap` prints everything they said, if you need it.
 
-1. Sum up the session, worries first and hopes last. Say their whole goal, and the first step beside it. Ask if it sounds
-   right. → `summary`
+1. Sum up the session, worries first and hopes last. Say their whole goal, and the first step beside it. If a craving is in their
+   plan, say their if-then too. Ask if it sounds right. → `summary`
 2. Say what comes next and that it takes a few minutes: their recording, their reminders and their page. If they're short
    of time, offer to do any of it next time.
 3. Write `me/practice/practice-script.md` by following the AUDIO guide below, show it to them, and change what they want.

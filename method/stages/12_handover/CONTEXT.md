@@ -3,7 +3,7 @@ stage: 12_handover
 session: handover
 writes: handover.md
 requires: [still_using, maintain_confidence, self_routine, month12_date]
-optional: [best_part, future_imaged, new_goals, setback_plan, month12_review]
+optional: [confidence_about, best_part, future_imaged, new_goals, setback_plan, month12_review]
 validate: {maintain_confidence: "int:0-100", future_imaged: "bool", month12_date: "date"}
 next: done
 next_if: []
@@ -15,7 +15,7 @@ Their plan, last time's numbers and the last sessions are printed above.
 
 1. Ask whether they still use their picture. Then ask what they've liked most about it. → `still_using`, `best_part`
 2. Look back at what has changed and what they got through. Ask how confident they are of keeping it, 0 to 100.
-   → `maintain_confidence`
+   → `maintain_confidence`. That is a different question from the check-ins, so don't compare the numbers.
 3. Picture the future: briefly if things slid back, then fully if they carry on. → `future_imaged: true`
 4. Ask if there's a new goal they'd like to try the same way, on their own. Picture it once. → `new_goals`
 5. Ask them to tell you their own routine: cue, picture, next step. → `self_routine`

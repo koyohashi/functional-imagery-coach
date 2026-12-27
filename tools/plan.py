@@ -175,17 +175,52 @@ def goal_step() -> str:
     return ""
 
 
-def snags() -> list[dict]:
-    """Every "if this happens, I'll do that"."""
+def rehearse() -> tuple[str, str]:
+    """(the step for the recording, the day its goal began). Always a step that is still ahead or goes on: the one that does the goal itself, if it does.
+    The day is empty until one has passed. Whether they did it then is not known."""
+    today, name = S.now().date(), goal_step()
+    ahead = [s for s in steps() if not is_past(s, today)]
+    if not name:
+        return "", ""
+    x = next((s for s in ahead if s["what"] == name), None) or next((s for s in ahead if not s.get("date")), None) or next(iter(ahead), {})
+    days = []
     for rel in _files():
-        saved = F.as_items("obstacles", S.field(rel, "obstacles"))
-        if saved == "none":
-            return []
-        out = [{"obstacle": tidy(x.get("obstacle")), "ifThen": tidy(x.get("solution"))}
-               for x in (saved if isinstance(saved, list) else []) if isinstance(x, dict) and not F.is_empty(x.get("obstacle"))]
-        if out:
-            return [{k: v for k, v in x.items() if v} for x in out]
-    return []
+        g = S.field(rel, "goal_step")
+        if g and (s := match(g, _list(rel) or [])):
+            days.append(_step(s).get("date") or F.as_text(S.field(rel, "date")))
+    return x.get("what", ""), min((d for d in days if d and d < today.isoformat()), default="")
+
+
+def snags_in(rel: str) -> list[dict] | None:
+    """The whole list of if-thens saved in one file. None: this file has no list."""
+    saved = F.as_items("obstacles", S.field(rel, "obstacles"))
+    if saved == "none":
+        return []
+    out = []
+    for x in saved if isinstance(saved, list) else []:
+        if isinstance(x, dict) and not F.is_empty(x.get("obstacle")):
+            day = F.parse_date(x.get("date"))
+            slip = F.parse_date(x.get("slipped"))
+            row = {"obstacle": tidy(x["obstacle"]), "ifThen": tidy(x.get("solution")), "date": day.isoformat() if day else "", "slipped": slip.isoformat() if slip else ""}
+            out.append({**{k: v for k, v in row.items() if v}, **({"craving": x["craving"]} if isinstance(x.get("craving"), bool) else {})})
+    return out or None
+
+
+def snags() -> list[dict]:
+    """Every "if this happens, I'll do that", as it is now. One that was for a single day goes once that day has passed."""
+    now = next((x for rel in _files() if (x := snags_in(rel)) is not None), [])
+    return [x for x in now if not is_past(x, S.now().date())]
+
+
+def last_slip() -> dict | None:
+    """The if-then for what led to their latest slip, if the plan still has it. The day is kept when a line is copied without it."""
+    days: dict = {}
+    for rel in _files():
+        for x in snags_in(rel) or []:
+            if x.get("slipped"):
+                days[norm(x["obstacle"])] = max(x["slipped"], days.get(norm(x["obstacle"]), ""))
+    these = [x for x in snags() if norm(x["obstacle"]) in days]
+    return max(these, key=lambda x: days[norm(x["obstacle"])], default=None)
 
 
 def is_past(step: dict, today: dt.date) -> bool:

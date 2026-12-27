@@ -5,8 +5,10 @@ All times are "wall clock" times with no time zone, so 07:30 stays 07:30 when th
 from __future__ import annotations
 
 import datetime as dt
+import re
 
 import fitlib as F
+import plan
 import state as S
 
 PRACTICE_TITLE = "Five quiet minutes"
@@ -15,6 +17,9 @@ LAST_TITLE = "Last one for now: open your coach folder"
 PRACTICE_NOTE = "Your daily practice."
 LAST_NOTE = "The daily ones stop here. Open your coach folder in Claude and say start, to add more."
 CHECKIN_NOTE = "Open your coach folder in Claude and say start."
+STEP_TITLE = "Something in your plan today"
+STEP_NOTE = "Open your coach folder in Claude and say start, to see what it is."
+STEP_TIME = "08:00"
 
 
 def closed() -> bool:
@@ -53,7 +58,7 @@ def practice_horizon(today: dt.date) -> dt.date:
     return min(end, today + dt.timedelta(days=45))
 
 
-def wanted(now: dt.datetime, practice_time: str | None, checkin_time: str, practice_until: dt.date | None = None) -> list[dict]:
+def wanted(now: dt.datetime, practice_time: str | None, checkin_time: str, practice_until: dt.date | None = None, step_time: str = STEP_TIME) -> list[dict]:
     """The full list of reminders that should exist from now on."""
     today = now.date()
     out = []
@@ -71,6 +76,21 @@ def wanted(now: dt.datetime, practice_time: str | None, checkin_time: str, pract
         when = dt.datetime.combine(r["date"], ct)
         if r["day"] > 0 and not r["done"] and when > now:
             out.append({"key": f"checkin-{r['day']}", "when": when, "title": CHECKIN_TITLE, "note": CHECKIN_NOTE, "label": r["label"]})
+    return out + step_days(now, step_time)
+
+
+def step_days(now: dt.datetime, step_time: str) -> list[dict]:
+    """One reminder for each day ahead that has a step on it, like the day they stop or start. No step_time: none."""
+    days: dict = {}
+    for s in plan.steps() if step_time else []:
+        if s.get("date"):
+            days.setdefault(s["date"], []).append(s)
+    out = []
+    for day, these in sorted(days.items()):
+        clocks = [m.group(0) for s in these if (m := re.search(r"\b([01]\d|2[0-3]):[0-5]\d\b", s.get("when", "")))]
+        when = dt.datetime.fromisoformat(f"{day}T{min([step_time, *clocks])}")  # never after the step itself
+        if when > now:
+            out.append({"key": f"step-{day}", "when": when, "title": STEP_TITLE, "note": STEP_NOTE, "label": "; ".join(s["what"] for s in these)})
     return out
 
 
@@ -102,7 +122,7 @@ def _fold(line: str) -> str:
     return "\r\n ".join(out)
 
 
-def calendar(now: dt.datetime, uid: str, practice_time: str | None, checkin_time: str) -> str:
+def calendar(now: dt.datetime, uid: str, practice_time: str | None, checkin_time: str, step_time: str = STEP_TIME) -> str:
     """A calendar file any phone or computer calendar can import."""
     stamp = f"{now.astimezone(dt.timezone.utc):%Y%m%dT%H%M%S}Z"
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FIT Coach//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
@@ -117,7 +137,7 @@ def calendar(now: dt.datetime, uid: str, practice_time: str | None, checkin_time
                       "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", f"DESCRIPTION:{_escape(title)}", "END:VALARM",
                       "END:VEVENT"])
 
-    items = wanted(now, practice_time, checkin_time, practice_until=now.date() + dt.timedelta(days=1))
+    items = wanted(now, practice_time, checkin_time, practice_until=now.date() + dt.timedelta(days=1), step_time=step_time)
     first = next((i for i in items if i["key"].startswith("practice-")), None)
     if first:
         end = calendar_end(now.date())
@@ -126,7 +146,7 @@ def calendar(now: dt.datetime, uid: str, practice_time: str | None, checkin_time
             event("practice", first["when"], 5, first["title"], first["note"], f"RRULE:FREQ=DAILY;UNTIL={before:%Y%m%d}T235959")
         event("practice-last", dt.datetime.combine(end, first["when"].time()), 5, LAST_TITLE, LAST_NOTE)
     for i in items:
-        if i["key"].startswith("checkin-"):
+        if not i["key"].startswith("practice-"):
             event(i["key"], i["when"], 35 if i["key"] == "checkin-7" else 15, i["title"], i["note"])
     lines.append("END:VCALENDAR")
     return "\r\n".join(_fold(x) for x in lines) + "\r\n"

@@ -20,6 +20,8 @@ Whatever they write first ("start", "hi", anything), run this before you answer:
 
     python3 coach.py next
 
+If the first thing they write is that they have a craving or an urge right now, run `coach.py next craving` instead. See "Cravings".
+
 On Windows use `py -3 coach.py next`, or `python coach.py next` if that fails. Use the same form everywhere below. Run it
 from this folder. If your shell starts somewhere else, give the full path to `coach.py` in quotes instead of using `cd`.
 It prints all you need: where they are, what they've said so far, what to do, and the guides for it in full. Do that. Don't list or look
@@ -141,7 +143,8 @@ agree to. The order is:
    - Reminders, audio and page: for each, whether it's ready and exactly where to find it. If something was skipped or
      didn't work, say so plainly and how to do it later.
    - The last day of the daily reminders, if they have them.
-   - The date of the next session, and that they only need to open this folder in Claude and say "start".
+   - If their plan has lines for cravings: the newest, any other they'll soon need, and that they can type "I'm having a craving" here any time.
+   - The date of the next session, and that they can come sooner, on any day, such as after a slip. They open this folder in Claude and say "start".
    - One warm last line using something they said today.
 
 Don't say the session is finished before you've seen that check. `coach.py ready` shows it again.
@@ -153,6 +156,14 @@ Don't say the session is finished before you've seen that check. `coach.py ready
 3. `coach.py page open`, then a short close.
 
 **Between sessions**, if they change their cue, plan, picture or daily time, write only that in `me/answers.json` and run `coach.py save`.
+
+## Cravings
+There is an exercise for cravings and urges, called **the picture switch**: jump from the craving to their own goal picture.
+- **A craving right now**, said at any time ("I'm having a craving", "I really want one"): run `coach.py next craving` straight away and do the short version it prints. No
+  welcome, session or catch-up first. If there's any suspicion of risk, the rule at the top comes first.
+- **Cravings come up in any stage**, or the goal is to give up or cut down something they crave: offer the switch, on the short route too. In Session 1, note it (`notes`) and do it in the stage
+  about the plan, which asks for it. Elsewhere, if the guide isn't printed, open `method/stages/11_booster/references/cravings.md` with your Read tool.
+- **Alcohol, medicines or drugs:** only once they've talked to a doctor or a service about it.
 
 ## Changing the plan or the picture, on any day
 - **Steps: one way.** Save `steps`, the whole list as it should be from now on. Changed: write it the new way. Added: put it in. Dropped: leave it out.
@@ -173,7 +184,7 @@ Don't say the session is finished before you've seen that check. `coach.py ready
 | They say | Do |
 |---|---|
 | stop the reminders | `coach.py reminders stop`, straight away, and pass on anything it says they must do. If it says it only pretended, say that |
-| change the reminder time | `coach.py reminders time HH:MM`, then `plan`, ask, `create` |
+| change the reminder time | `coach.py reminders time HH:MM` (daily) or `step-time HH:MM` (days with a step), then `plan`, ask, `create` |
 | open my page | `coach.py page open` |
 | where's my audio / make my audio | `coach.py audio show` / `method/AUDIO.md` |
 | I have to go | "If they have to leave" |
@@ -182,7 +193,7 @@ Don't say the session is finished before you've seen that check. `coach.py ready
 | use a different voice | "Voice" above, then `coach.py audio make` |
 | delete my ElevenLabs key | `coach.py voice forget` |
 | I had a bad day | `method/stages/11_booster/references/bad-day.md` (Read tool) |
-| I have cravings | `method/stages/11_booster/references/cravings.md` (Read tool) |
+| I'm having a craving | `coach.py next craving`, straight away. See "Cravings" |
 | I'm stuck | `method/stages/11_booster/references/plateau.md` (Read tool) |
 | delete everything | Run `coach.py reminders stop` first. Then list what would go (`me`, `private`, `my-audio`, `my-goal/practice.json`), say it can't be undone, and delete only after a clear yes. This is the one time you may use a plain delete command |
 

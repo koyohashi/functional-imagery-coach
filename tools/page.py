@@ -106,13 +106,14 @@ def data(today: dt.date) -> dict:
     scene = pictures.scene()
     if scene:
         out["goalImage"] = {"text": scene, "senses": [text(x) for x in F.as_items("senses", pictures.field("senses")) or []]}
-    out["plan"] = {k: v for k, v in (("steps", plan.steps()), ("obstacles", plan.snags())) if v}
+    out["plan"] = {k: v for k, v in (("steps", plan.steps()), ("obstacles", [{k: x[k] for k in ("obstacle", "ifThen") if k in x} for x in plan.snags()])) if v}
     cue = plan.tidy(S.latest("cue_routine", s1 + "08_cue-habit.md"))
     out["cue"] = {"text": cue} if cue else {}
     morning = dt.datetime.combine(today, dt.time())
     if reminders.daily_on(morning):  # a reminder time is only shown when there really are reminders
         until = reminders.daily_until(morning)
-        out["reminder"] = {"time": reminders.practice_time(reminders.get(p)), **({"until": until.isoformat()} if until else {})}
+        out["reminder"] = {"time": reminders.practice_time(reminders.get(p)), **({"until": until.isoformat()} if until else {}),
+                           **({"pretend": True} if S.test_mode() or reminders.get(p).get("test") else {})}
     out["ratings"] = ratings()
     if schedule.closed():
         out["checkins"] = [{"date": r["date"].isoformat(), "label": r["label"], "done": r["done"]} for r in schedule.sessions(today)]
@@ -124,6 +125,21 @@ def data(today: dt.date) -> dict:
     if S.pretend_now():
         out["today"] = today.isoformat()  # for developers: the page then uses the same pretend day
     return {k: v for k, v in out.items() if v not in ("", [], {}, None)}
+
+
+CONFIDENCE = ("confidence_1", "confidence_2", "confidence", "maintain_confidence")
+OLD_LABEL = "the first step, for a week"  # it named the step, not the question
+
+
+def confidence_about(stage: str, first_step=None) -> str:
+    """What that stage asks them to rate. Two numbers can only be compared if this is the same."""
+    if stage[:2] in ("06", "07"):
+        asked = F.as_text(S.field("session-01/06_commitment.md", "confidence_about"))
+        if asked and not asked.startswith(OLD_LABEL):
+            return asked  # both times it is the same question
+        step = re.split(r"[.:;\n]", F.as_text(first_step or S.field("session-01/06_commitment.md", "chosen_change")))[0].strip()
+        return "keeping the first step going for a week" + (f": {step[0].lower() + step[1:] if step[1:2].islower() else step}" if step else "")
+    return "keeping the change going" if stage[:2] == "12" else "the whole plan, for the week ahead"
 
 
 def ratings(skip: str = "") -> list[dict]:
@@ -138,7 +154,11 @@ def ratings(skip: str = "") -> list[dict]:
                           ("confidence", "confidence"), ("maintain_confidence", "confidence")):
             v = S.field(rel, name)
             if isinstance(v, int) and not isinstance(v, bool):
-                rows.setdefault(day.isoformat(), {})[key] = v
+                row = rows.setdefault(day.isoformat(), {})
+                row[key] = v
+                if key == "confidence":
+                    row["confidenceAbout"] = said if (said := F.as_text(S.field(rel, "confidence_about"))) and not said.startswith(OLD_LABEL) \
+                        else confidence_about(Path(rel).name if rel != "handover.md" else "12")
     return [{"date": d, **x} for d, x in sorted(rows.items())]
 
 

@@ -96,9 +96,9 @@
       goalImage: { text: text(image.text), senses: list(image.senses).map(text).filter(Boolean) },
       plan: cleanPlan(obj(r.plan)),
       cue: text(cue.text),
-      reminder: { time: text(reminder.time) || text(cue.time), until: toDay(reminder.until) },
+      reminder: { time: text(reminder.time) || text(cue.time), until: toDay(reminder.until), pretend: reminder.pretend === true },
       ratings: list(r.ratings).map(obj).map((x) => ({
-        date: toDay(x.date), importance: score(x.importance, 100), confidence: score(x.confidence, 100), vividness: score(x.vividness, 10),
+        date: toDay(x.date), importance: score(x.importance, 100), confidence: score(x.confidence, 100), confidenceAbout: text(x.confidenceAbout), vividness: score(x.vividness, 10),
       })).filter((x) => x.date && (x.importance !== null || x.confidence !== null || x.vividness !== null)).sort(byDay),
       checkins: list(r.checkins).map(obj).map((x) => ({ date: toDay(x.date), label: text(x.label), done: x.done === true })).filter((x) => x.date).sort(byDay),
       practice: list(r.practice).map(obj).map((x) => ({ date: toDay(x.date), done: x.done === true, note: text(x.note) })).filter((x) => x.date),
@@ -133,12 +133,17 @@
   /** The next one still to do. If one was missed, that one, with no fuss. */
   const nextCheckin = (checkins) => checkins.find((c) => !c.done) || null
 
+  /** Only the columns that have a number in them. */
+  const ratingColumns = (ratings) => [
+    { key: 'importance', label: 'Matters', max: 100 }, { key: 'confidence', label: 'Confident', max: 100 }, { key: 'vividness', label: 'Vivid', max: 10 },
+  ].filter((c) => ratings.some((r) => r[c.key] !== null))
+
   const clock = (s) => {
     if (!Number.isFinite(s) || s < 0) return '0:00'
     return `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`
   }
 
-  const Logic = { dayOf, validDay, toDay, addDays, noon, monthCells, audioPath, clean, splitSteps, hasContent, mergePractice, nextCheckin, clock }
+  const Logic = { dayOf, validDay, toDay, addDays, noon, monthCells, audioPath, clean, splitSteps, hasContent, mergePractice, nextCheckin, ratingColumns, clock }
   root.GoalLogic = Logic
   if (typeof module !== 'undefined') module.exports = Logic
 })(typeof window !== 'undefined' ? window : globalThis)
