@@ -1,0 +1,19 @@
+# Personal. Never share or commit these.
+me/
+private/
+my-audio/
+my-goal/data.js
+my-goal/practice.json
+my-goal/practice.lock
+my-goal/Open my goal.*
+FIT Coach reminders.ics
+TEST-MODE
+*.part
+*.tmp
+
+# Made by tools
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/settings.local.json
