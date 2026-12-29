@@ -1,8 +1,20 @@
 # Functional Imagery Training Coach
 
-An AI coach that helps you change something in your life, like getting fit, saving money or stopping smoking.
+**Knowing what to do is rarely the problem. Wanting it enough, in the moment, is.**
 
-It helps you imagine the change so clearly that you want to do it. This is called Functional Imagery Training.
+This is a free AI coach that helps you want it, whether that's getting fit, saving money or stopping smoking.
+
+## What is Functional Imagery Training?
+
+Most advice tells you what to do. Functional Imagery Training (FIT) works on how much you want to do it.
+
+You picture the change as if it's already happening: what you see, hear and feel. The picture comes from you, about something
+that matters to you. Then you link it to something you do every day, like making coffee, so it's there when you need it.
+When a craving or an excuse turns up, you have something stronger to turn to.
+
+**Does it work?** In a [university trial](https://doi.org/10.24382/848) on weight loss, people coached with FIT had lost 6.4 kg on average after a year.
+People given another kind of motivational coaching had lost 0.7 kg. That was one trial, with a human coach. This AI version hasn't been
+tested in a trial, so we can't promise you the same.
 
 ## Start
 
@@ -40,6 +52,6 @@ Once you start, a folder called `me` holds your answers, and `my-audio` holds yo
 - Your notes stay in this folder. What you type goes to the company that runs your AI app. Don't share your used copy.
 - Reminders are new, so check that the first one arrives.
 - This is coaching, not therapy or medical care. If you're having a hard time or don't feel safe, please reach out to someone you trust, a doctor or a local helpline.
-- This is an independent project, not made by the researchers. This AI version hasn't been tested in a trial, so we can't promise results. [See the research](method/shared/sources.md)
+- This is an independent project, not made or endorsed by the researchers. [See the research](method/shared/sources.md)
 
 Free to use, change and share under the [MIT licence](LICENSE).
