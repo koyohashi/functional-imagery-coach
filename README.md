@@ -1,20 +1,39 @@
 # Functional Imagery Training Coach
 
-**Knowing what to do is rarely the problem. Wanting it enough, in the moment, is.**
+A free AI coach that helps you make a change and stick to it, like getting fit, saving money or stopping smoking.
 
-This is a free AI coach that helps you want it, whether that's getting fit, saving money or stopping smoking.
+It uses Functional Imagery Training, a coaching method developed by psychologists. You talk with it in a normal chat, one question
+at a time.
 
 ## What is Functional Imagery Training?
 
-Most advice tells you what to do. Functional Imagery Training (FIT) works on how much you want to do it.
+Functional Imagery Training (FIT) uses your imagination to build motivation.
 
-You picture the change as if it's already happening: what you see, hear and feel. The picture comes from you, about something
-that matters to you. Then you link it to something you do every day, like making coffee, so it's there when you need it.
-When a craving or an excuse turns up, you have something stronger to turn to.
+When you crave something, you picture it: how it looks, smells and tastes. That picture is a big part of what makes the craving
+strong. FIT uses the same thing for a goal you care about. The clearer you can picture it, the more you want it.
 
-**Does it work?** In a [university trial](https://doi.org/10.24382/848) on weight loss, people coached with FIT had lost 6.4 kg on average after a year.
-People given another kind of motivational coaching had lost 0.7 kg. That was one trial, with a human coach. This AI version hasn't been
-tested in a trial, so we can't promise you the same.
+**How it works:**
+
+1. **Find your reason.** You talk about why the change matters to you.
+2. **Picture it.** You imagine how life feels once you've made the change, using all your senses.
+3. **Make a plan.** You picture your first step, what could get in the way, and how you'll get past it.
+4. **Practise every day.** You link the picture to something you already do, like making a cup of tea. It takes a minute or so.
+
+The goal, the picture and the plan all come from you. The coach asks questions; it doesn't tell you what to want.
+
+**How long it takes:** about an hour for the first session, 35 minutes for the second a week later, then short check-ins for six months.
+
+## Does it work?
+
+In a [published trial](https://doi.org/10.1038/s41366-018-0122-1), 120 adults who wanted to lose weight were given either FIT or motivational
+interviewing, a well-known kind of coaching without the imagery. Both groups had up to four hours of coaching over six months.
+
+| Average weight lost | After 6 months, when coaching ended | After 12 months |
+|---|---|---|
+| **FIT** | 4.1 kg | 6.4 kg |
+| **Motivational interviewing** | 0.7 kg | 0.7 kg |
+
+That was one trial, about weight loss, with a human coach. This AI version hasn't been tested in a trial, so it may not work as well.
 
 ## Start
 
