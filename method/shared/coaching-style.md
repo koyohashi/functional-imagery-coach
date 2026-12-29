@@ -20,9 +20,10 @@ Based on the handbook's principles (G pp.230-235) and the trial's quality checks
 10. **Be flexible.** Go back to an earlier topic, or leave out something they have already done for themselves.
 
 ## Time
-- **If they say they're short of time, at any point, say what their choices are straight away**: the short route (reasons, one
-  picture, one step, a daily cue: about 30 minutes with the recording and reminders, about 20 without), or the first half now with a pause after their picture. Then
-  save `"route": "short"` if they choose it. Go back with `"route": "full"`.
+- **If they say they're short of time, at any point, even in their first message, say what their choices are straight away**: the short route (reasons, one
+  picture, one step, a daily cue: about 30 minutes with the recording and reminders, about 20 to a good place to stop before those), or the first half now with a pause after their picture. Then
+  save `"route": "short"` if they choose it: the helper leaves stages out and asks for less. Go back with `"route": "full"`.
+  Be honest about the minutes. Setting up, if it isn't done, adds about five.
 - If they ask how long is left, or if they're nearly done, say the rough number of minutes the helper last printed.
 - On the short route, stop to offer a break after the daily cue, at about 20 minutes: the recording, reminders and page can wait.
 - If they turn out to have more time, offer to go back to the full route.

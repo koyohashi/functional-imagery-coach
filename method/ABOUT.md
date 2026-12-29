@@ -11,6 +11,7 @@ then a daily cue. The thesis calls this order DiPSOT (Discrepancy, Plan, Success
 
 | # | Stage | When | Next |
 |---|---|---|---|
+| 00 | setup (name, voice, reminders) | before Session 1 | 01 |
 | 01 | opening | Session 1 | 02 |
 | 02 | imagery-demo | Session 1 | 03 |
 | 03 | reasons | Session 1 | 04 |
@@ -28,9 +29,10 @@ Session 1 takes about an hour, or about 30 minutes on the short route with the r
 others. The natural place to pause is after 04. Session 2 takes about 35 minutes. Check-ins take 10 to 15.
 
 ## Files
+- `coach.py` is the router, on purpose: it works out the stage from what is saved and prints that stage's `CONTEXT.md` with its guides, so there is no routing file to read.
 - `stages/NN_name/CONTEXT.md`: what to do in that stage, and what to write down.
   `guides` at the top names what to read with it: a file in `shared/`, here, in `templates/` or in its own `references/`. `coach.py` prints those.
-- `shared/`: style, imagery prompts, confidence and commitment, examples, boundaries, sources.
+- `shared/`: style, imagery prompts, confidence and commitment, examples, boundaries, sources, and what to do after a session, between sessions and without Python.
 - `templates/`: blank forms.
 
 Page references such as "G p.236" are explained in `shared/sources.md`.

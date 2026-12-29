@@ -114,14 +114,14 @@ def brief(stage: str, new_chat: bool = False) -> str:
 def next_step(early: bool = False) -> str:
     today = now().date()
     if not S.begun():
-        return (test_note() + "NEW PERSON. Nothing has been started.\nDo: follow \"Setting up\" in AGENTS.md.")
+        return (test_note() + "NEW PERSON. Nothing has been started.\n\n" + setup_brief())
     p = S.load()
     st = S.status()[0]
-    left = [s for s in S.SETUP if s not in p["setup"]]
+    left = setting_up()
     stage = st.get("current_stage", "")
     who = test_note() + f"Name: {p.get('name') or 'not given'}\n" + cautions()
-    if left and stage == "01_opening" and not stages.answered(stage)[0]:
-        return who + f"SETTING UP. Still to do: {', '.join(left)}.\nDo: carry on with \"Setting up\" in AGENTS.md at \"{left[0]}\"."
+    if left:
+        return who + f"SETTING UP. Still to do: {', '.join(left)}.\nDo: carry on with the stage below at \"{left[0]}\". Don't repeat what is done.\n\n" + setup_brief()
     if stage[:2] in ("01", "02", "03", "04", "05", "06", "07", "08", "09"):
         have, _ = stages.answered(stage)
         out = who + "SESSION 1.\n"
@@ -138,11 +138,11 @@ def next_step(early: bool = False) -> str:
         if top:
             out += "\nDaily reminders have run out or are about to. Say so. The list of new ones comes after this session, or now: coach.py reminders plan"
     if unfinished:
-        out += f"\nNOT FINISHED: {', '.join(unfinished)}. Offer to finish it. {finishing(False)}"
+        out += f"\nNOT FINISHED: {', '.join(unfinished)}. Offer to finish it. {finishing(False)}\n\n{stages.section('09_close-session-1', 'Finishing')}"
     out += "\n\n" + notes.recap() + "\n"
     due = F.parse_date(st.get("next_contact"))
     if stage == "done" and not due:
-        return out + "\nALL SESSIONS DONE. They can still practise, change reminders, or talk about how it's going."
+        return out + "\nALL SESSIONS DONE. They can still practise, change reminders, or talk about how it's going.\n\n" + stages.shared("between-sessions")
     real = "12_handover" if stage == "done" else stage
     label = next((r["label"] for r in schedule.sessions(today) if r["next"]), "next session")
     if due and due > today and not early:
@@ -153,7 +153,7 @@ def next_step(early: bool = False) -> str:
                       "THE STEPS NOW:\n" + plan.numbered() + "\n" + plan.HOW
                       + ("\nTHE PICTURES, all kept:\n" + "\n".join(pictures.listing()) + "\n" + pictures.HOW if pictures.files() else "")
                       + ("\n" + notes.GENTLE if safety.gentle(today) else "")
-                      + "\n\n" + stages.guides(None, True))
+                      + "\n\n" + stages.guides(None, True) + "\n\n" + stages.shared("between-sessions"))
     return out + f"\n{'EARLY, because they asked' if due and due > today else 'DUE NOW'}: {label} (planned for {due}).\n" + brief(real, True)
 
 
@@ -236,6 +236,17 @@ def coming_up() -> list[str]:
 def then(text: str) -> str:
     more = finishing()
     return text + ("\n\n" + more if more else "")
+
+
+def setup_brief() -> str:
+    """Setting up is stage 00. Its answers are kept in me/progress.json, so it isn't one of the stages that S.status() counts."""
+    return "\n\n".join([f"STAGE {stages.SETUP}. Everything it needs is printed here.", stages.instructions(stages.SETUP), stages.guides(stages.SETUP, False)])
+
+
+def setting_up() -> list[str]:
+    """What is left of setup, while the first session hasn't begun."""
+    left = [s for s in S.SETUP if s not in S.load()["setup"]]
+    return left if left and notes.current() == "01_opening" and not stages.answered("01_opening")[0] else []
 
 
 def setup_done(today: dt.date) -> str:
@@ -392,7 +403,10 @@ def run(a: list[str]) -> tuple[str, int]:
             said = [str(e)]
     if cmd == "resume":
         return "\n".join(said + ["Coaching is not paused.", next_step()]), 0
-    text, code = _run(cmd, rest, sub, today)
+    try:
+        text, code = _run(cmd, rest, sub, today)
+    except S.Problem as e:
+        raise S.Problem("\n".join(said + [str(e)]))  # such as the steps for a voice they just chose
     if S.begun():
         audio.keep_words(today)
     return "\n".join(said + [text]), code
@@ -415,13 +429,16 @@ def _run(cmd: str, rest: list[str], sub: str, today: dt.date) -> tuple[str, int]
     if not S.begun():
         raise S.Problem("Nothing has been started yet, or me/answers.json was not written. Run: coach.py next")
     if cmd == "save" and len(rest) <= 1:
-        return with_page(save_all(today, sub or None)), 0
+        return with_page(save_all(today, None if sub == stages.SETUP else sub or None)), 0
     if cmd == "goodbye":
         return with_page(goodbye()), 0
     if cmd == "recap":
         return cautions() + notes.recap(), 0
     if cmd == "pictures":
         return pictures.show(), 0
+    if cmd == "skip" and rest in ([], [stages.SETUP]) and setting_up():  # the rest of setup, not the first stage
+        notes.leave_setup()
+        return with_page(setup_done(today)), 0
     if cmd == "skip" and len(rest) <= 1:
         cur = notes.current()
         text = stages.skip(sub or cur, today)

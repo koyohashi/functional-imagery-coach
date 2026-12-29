@@ -5,7 +5,7 @@ writes: boosters/booster-{n}.md
 requires: [imagery_use, progress, success_imaged, subgoal, confidence, tool_used]
 optional: [confidence_about, practice_per_day, situations, risky_situations, support, cue_routine, cue_change, practice_time, steps, goal_step, obstacles, three_lines, can_because, helper, importance]
 validate: {success_imaged: "bool", confidence: "int:0-100", tool_used: "enum:none|six-rs|plateau|cravings-buster|setback", practice_time: "time", steps: "list:1-5", obstacles: "list:1-5", three_lines: "keys:what|why|how", importance: "int:0-100"}
-guides: ["imagery-prompts: The daily minute", "imagery-prompts: The goal picture", "bad-day", "cravings", "plateau"]
+guides: ["imagery-prompts: The daily minute", "imagery-prompts: The goal picture", "bad-day", "cravings", "plateau", "between-sessions: Daily practice", "after-a-session"]
 next: 11_booster
 next_if: ["next_day>=181 -> 12_handover"]   # next_day = day of the next planned check-in
 source: "B pp.196-201; G pp.243-244"
@@ -38,4 +38,4 @@ Their plan, last time's numbers and the last sessions are printed above. The thr
 7. Ask who is supporting them. → `support`
 8. Ask how sure they are of keeping to the whole plan for the coming week, 0 to 100. → `confidence`. Ask what is behind the number, and wait. Never
    give a reason of your own first. Compare it with last time's only if both were about the same thing: it says so above. If they say how much it matters as a number: → `importance`. Sum up, worries first and hopes last.
-9. Run `coach.py save`. Then follow "After any later session" in `AGENTS.md`.
+9. Run `coach.py save`. Then follow the after-a-session guide, printed below.

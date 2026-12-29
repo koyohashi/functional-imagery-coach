@@ -5,6 +5,7 @@ writes: handover.md
 requires: [still_using, maintain_confidence, self_routine, month12_date]
 optional: [confidence_about, best_part, future_imaged, new_goals, setback_plan, month12_review]
 validate: {maintain_confidence: "int:0-100", future_imaged: "bool", month12_date: "date"}
+guides: ["between-sessions", "after-a-session"]
 next: done
 next_if: []
 source: "G pp.245-246. The day 365 review is our addition."
@@ -21,7 +22,8 @@ Their plan, last time's numbers and the last sessions are printed above.
 5. Ask them to tell you their own routine: cue, picture, next step. → `self_routine`
 6. Ask what they'll do after a bad day. → `setback_plan`
 7. Offer a last review on day 365. `coach.py dates` shows it. → `month12_date`
+8. Run `coach.py save`, then follow the after-a-session guide, printed below.
 
 ## The day 365 review
 Short: how things are, what they still use, and one picture of where they are now. Save it as
-`month12_review` and run `coach.py save`.
+`month12_review` and run `coach.py save`. Then the after-a-session guide.

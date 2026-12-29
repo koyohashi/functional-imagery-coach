@@ -12,6 +12,7 @@ import plan
 import state as S
 
 STAGES = F.ROOT / "method" / "stages"
+SETUP = "00_setup"
 
 
 def contract(stage: str) -> dict:
@@ -24,6 +25,19 @@ def contract(stage: str) -> dict:
 
 def instructions(stage: str) -> str:
     return F.read_md(STAGES / stage / "CONTEXT.md")[1].strip()
+
+
+def section(stage: str, title: str) -> str:
+    """One "## " part of a stage's instructions."""
+    return next(x for x in re.split(r"(?m)^(?=## )", instructions(stage)) if x.startswith(f"## {title}")).strip()
+
+
+def reference(stage: str, name: str) -> str:
+    return (STAGES / stage / "references" / f"{name}.md").read_text(encoding="utf-8").strip()
+
+
+def shared(name: str) -> str:
+    return f"--- GUIDE: {name} ---\n" + (F.ROOT / "method" / "shared" / f"{name}.md").read_text(encoding="utf-8").strip()
 
 
 def guides(stage: str | None, new_chat: bool) -> str:

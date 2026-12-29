@@ -185,5 +185,5 @@ def now(gentle: bool) -> str:
             out.append("If the switch helped and it isn't in their plan, ask if they'd like it there. If yes, put this in the same file, with their picture filled in. It is the whole list"
                        + (", and five is the most, so ask which one to leave out" if len(new) > 5 else "") + ":\n  " + json.dumps({"obstacles": new}, ensure_ascii=False))
     else:
-        out += ["", "Nothing has been set up yet, so save nothing now. Afterwards, ask if they'd like to start: \"Setting up\" in AGENTS.md."]
+        out += ["", "Nothing has been set up yet, so save nothing now. Afterwards, ask if they'd like to start. If yes, run: coach.py next"]
     return "\n".join(out)

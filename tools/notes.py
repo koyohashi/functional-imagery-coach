@@ -43,7 +43,7 @@ def fields(stage: str) -> list[str]:
 
 def _home(field: str, cur: str) -> str | None:
     """The stage an answer belongs to: this one, else the next in Session 1 that asks for it, else an earlier one."""
-    first = sorted(d.name for d in stages.STAGES.iterdir() if d.is_dir() and d.name < "10")
+    first = sorted(d.name for d in stages.STAGES.iterdir() if d.is_dir() and "01" <= d.name < "10")
     if schedule.closed() and field in CHANGES and field not in fields(cur):
         return "between"  # the plan can change on any day, and an old file would not be looked at any more
     for s in [cur] + [x for x in first if x > cur] + [x for x in reversed(first) if x < cur]:
@@ -187,6 +187,8 @@ def absorb(today: dt.date) -> list[str]:
         p["setup"]["welcome"] = "done"
         S.save(p)
     cur = str(d.get("stage") or current())
+    if cur == stages.SETUP:  # setup choices are kept in me/progress.json, not in a stage's notes
+        cur = current()
     if cur < "10" and schedule.closed() and any(k in CHANGES for k in d):
         cur = current()  # a change to the plan belongs to now, not to a first session that is over
     stages.contract(cur)
@@ -282,6 +284,11 @@ def _file(stage: str, new: dict, left: list, note: str, today: dt.date, target: 
     S.write_atomic(p, "---\n" + F.dump_yaml(out) + "---\n" + body)
 
 
+def leave_setup() -> None:
+    """They want none of the rest of setup. What they did choose is kept."""
+    _setup({"setup": "skip"})
+
+
 def _setup(d: dict) -> list[str]:
     said = []
 
@@ -303,7 +310,7 @@ def _setup(d: dict) -> list[str]:
         mark("name", "skipped" if d["name"] == "skip" else "done")
     v = d.get("voice")
     if v == "elevenlabs":
-        said.append("Voice: now follow method/ELEVENLABS.md. The other parts of setup can wait until that is done.")
+        said.append("VOICE: now follow these steps, one per message. The other parts of setup can wait until that is done.\n\n" + stages.reference("00_setup", "elevenlabs") + "\n")
     elif v in VOICES:
         attempt(lambda: voice.use(VOICES[v]), "voice", "skipped" if v == "skip" else "done")
     elif v:

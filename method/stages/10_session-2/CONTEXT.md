@@ -5,7 +5,7 @@ writes: session-02/10_session-2.md
 requires: [imagery_use, progress, barriers, still_committed, new_subgoal, confidence]
 optional: [six_rs_used, cue_change, cravings_buster_used, commitment, commitment_statement, steps, goal_step, obstacles, three_lines, can_because, helper, confidence_2, confidence_about, cue_routine, practice_time, importance]
 validate: {still_committed: "enum:yes|no|unsure", confidence: "int:0-100", six_rs_used: "bool", cravings_buster_used: "bool", commitment: "enum:will|could|not_ready", steps: "list:1-5", obstacles: "list:1-5", three_lines: "keys:what|why|how", confidence_2: "int:0-100", importance: "int:0-100", practice_time: "time"}
-guides: ["commitment-confidence", "imagery-prompts: How to guide", "imagery-prompts: The goal picture", "imagery-prompts: Getting past", "imagery-prompts: The daily minute", "cravings"]
+guides: ["commitment-confidence", "imagery-prompts: How to guide", "imagery-prompts: The goal picture", "imagery-prompts: Getting past", "imagery-prompts: The daily minute", "cravings", "between-sessions: Daily practice", "after-a-session"]
 next: 11_booster
 next_if: []
 source: "B pp.186-196; G pp.240-243; Ch.4 p.84"
@@ -48,4 +48,4 @@ Their plan, last time's numbers and what they said are printed above.
 8. Check the cue still suits them and, separately, the time of the daily reminder. → `practice_time` if it changes.
    If they slipped or expect a hard week, say once that they can come back sooner, and ask if they'd like to pick a day. If yes, add it to `steps`
    with its `date`, so a reminder can come. If no, leave it there.
-   Run `coach.py save`, then follow "After any later session" in `AGENTS.md`.
+   Run `coach.py save`, then follow the after-a-session guide, printed below.

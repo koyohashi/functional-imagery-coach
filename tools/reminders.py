@@ -163,6 +163,7 @@ def plan(now: dt.datetime) -> str:
     out += ["", f'They go into a list called "{LIST_NAME}" in Reminders.'
             if route == "apple" else "They go into a calendar file, which the person imports.",
             "The words say nothing about the goal, because they can appear on a locked screen.",
+            *(["Tell them first that the Mac will ask if the app may control Reminders, and to choose Allow."] if route == "apple" and not r.get("items") and not S.test_mode() else []),
             f"Only after they say yes, run:  coach.py reminders create --code {_code(add, remove)}"]
     return "\n".join(out)
 
