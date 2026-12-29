@@ -100,11 +100,11 @@ Wait for each answer. If they want none of it, save `{"setup": "skip"}` and go s
    they're ready.
 2. **Name.** Ask what to call them. → `"name"`
 3. **Voice.** After the session they get a five-minute recording built around their own picture and plan. Two choices, both free:
+   - **An ElevenLabs voice (recommended).** Sounds like a person. Needs a free account, about five minutes, and the words of their
+     recording are sent to ElevenLabs. → `"voice": "elevenlabs"`, run `coach.py save`, and follow `method/ELEVENLABS.md`.
    - **This computer's voice.** Nothing to set up and nothing leaves the computer. It sounds a bit like a robot.
      → `"voice": "builtin"`
-   - **An ElevenLabs voice.** Sounds like a person. Needs a free account, about five minutes, and the words of their
-     recording are sent to ElevenLabs. → `"voice": "elevenlabs"`, run `coach.py save`, and follow `method/ELEVENLABS.md`.
-   They can also have just the written words: `"voice": "script"`. If unsure, suggest the computer's voice now;
+   They can also have just the written words: `"voice": "script"`. Recommend ElevenLabs, once. If they'd rather not, or a step gets annoying, use the computer's voice now;
    they can change later.
 4. **Reminders.** A short daily nudge and a note when a check-in is due. The words never mention their goal. Nothing is
    added until the end of the session, after they've seen the list. Ask what they use:

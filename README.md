@@ -23,7 +23,7 @@ Tested only with Claude, on a Mac.
 ## What you get
 
 - **A small plan** in your own words
-- **A five-minute recording** to listen to
+- **A five-minute recording** to listen to. We recommend a free [ElevenLabs](https://elevenlabs.io/pricing) voice, or use your computer's own
 - **Daily reminders**
 - **A page** where you tick off each day
 - **Help with cravings:** type "I'm having a craving"
@@ -89,7 +89,7 @@ Once you start, a folder called `me` holds your answers, and `my-audio` holds yo
 
 ## Good to know
 
-- **Privacy:** your notes stay in this folder. What you type goes to the company that runs your AI app. Don't share your used copy.
+- **Privacy:** your notes stay in this folder. What you type goes to the company that runs your AI app. With ElevenLabs, the words of your recording go to them. Don't share your used copy.
 - **Safety:** this is coaching, not therapy or medical care. If you're having a hard time or don't feel safe, please reach out to someone you
   trust, a doctor or a local helpline.
 - **Reminders are new,** so check that the first one arrives.
