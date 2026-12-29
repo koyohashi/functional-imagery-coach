@@ -29,7 +29,7 @@ SETUP = ["welcome", "name", "voice", "reminders", "check"]
 
 
 class Problem(Exception):
-    """Something the person or Claude can fix. The text is shown as it is."""
+    """Something the person or the coach can fix. The text is shown as it is."""
 
 
 def test_mode() -> bool:

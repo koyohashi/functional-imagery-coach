@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "deny": [
-      "Read(./private/**)",
-      "Edit(./private/**)"
-    ]
-  }
-}

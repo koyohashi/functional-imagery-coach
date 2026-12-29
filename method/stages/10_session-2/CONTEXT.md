@@ -24,7 +24,7 @@ Their plan, last time's numbers and what they said are printed above.
    If one led to a slip, put the day on it, as `slipped`.
    **Cravings or urges**, if the goal is to give up or cut down something they crave, or one has come up: ask how the picture switch went. Then do it once
    together, or adjust it. Not tried yet: offer it. The guide is printed below. If it isn't, open `method/stages/11_booster/references/cravings.md` with your
-   Read tool. → `cravings_buster_used`, and its if-then in `obstacles`, the whole list
+   file-reading tool. → `cravings_buster_used`, and its if-then in `obstacles`, the whole list
 4. **Little or no progress** (the handbook's six steps, G p.240): credit the trying; treat the week as information; say
    it gets easier with more practice, starting today; look at the reasons again; change what needs changing; redo the
    parts of Session 1 that would help. → `six_rs_used: true`
@@ -48,4 +48,4 @@ Their plan, last time's numbers and what they said are printed above.
 8. Check the cue still suits them and, separately, the time of the daily reminder. → `practice_time` if it changes.
    If they slipped or expect a hard week, say once that they can come back sooner, and ask if they'd like to pick a day. If yes, add it to `steps`
    with its `date`, so a reminder can come. If no, leave it there.
-   Run `coach.py save`, then follow "After any later session" in `CLAUDE.md`.
+   Run `coach.py save`, then follow "After any later session" in `AGENTS.md`.

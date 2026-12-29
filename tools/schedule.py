@@ -15,10 +15,10 @@ PRACTICE_TITLE = "Five quiet minutes"
 CHECKIN_TITLE = "Time to check in"
 LAST_TITLE = "Last one for now: open your coach folder"
 PRACTICE_NOTE = "Your daily practice."
-LAST_NOTE = "The daily ones stop here. Open your coach folder in Claude and say start, to add more."
-CHECKIN_NOTE = "Open your coach folder in Claude and say start."
+LAST_NOTE = "The daily ones stop here. Open your coach folder in your AI app and say start, to add more."
+CHECKIN_NOTE = "Open your coach folder in your AI app and say start."
 STEP_TITLE = "Something in your plan today"
-STEP_NOTE = "Open your coach folder in Claude and say start, to see what it is."
+STEP_NOTE = "Open your coach folder in your AI app and say start, to see what it is."
 STEP_TIME = "08:00"
 
 

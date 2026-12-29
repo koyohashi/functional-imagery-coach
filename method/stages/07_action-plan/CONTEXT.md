@@ -24,7 +24,7 @@ source: "G pp.233, 238-239; B pp.183-184; App. D p.219"
 2. **Is the goal to give up or cut down something they crave** (smoking, vaping, snacks, scrolling, gambling), or has a craving come up? Ask once
    whether cravings or urges are likely to be the hard moment. If they've already told you, don't ask. Otherwise go on to 3.
    - Yes: offer the picture switch, in place of the picture in step 3. The guide is printed below. If it isn't, open
-     `method/stages/11_booster/references/cravings.md` with your Read tool. → `cravings_buster_used: true`, and its if-then in `obstacles`
+     `method/stages/11_booster/references/cravings.md` with your file-reading tool. → `cravings_buster_used: true`, and its if-then in `obstacles`
    - No, or they'd rather not: → `cravings_buster_used: false`, and go on to 3.
    - Alcohol, a medicine or another drug: only once they've talked to a doctor or a service about it.
 3. **One picture, about the hard moment only.** They have already pictured the step going well, so don't run that again.

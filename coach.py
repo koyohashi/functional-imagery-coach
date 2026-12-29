@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The coach's helper. Claude runs this; the person never has to. Python 3.9 or later, nothing to install.
+"""The coach's helper. The coach (the AI app) runs this; the person never has to. Python 3.9 or later, nothing to install.
 
-Answers are never put in a command. Write them in me/answers.json (see CLAUDE.md); every command files what is there.
+Answers are never put in a command. Write them in me/answers.json (see AGENTS.md); every command files what is there.
 
   next                          what to do now (run this first, every time)
   next craving                  they have a craving right now: the very short version
@@ -75,6 +75,34 @@ def test_note() -> str:
             f"it belongs to whoever is testing.{day}\n")
 
 
+OLD_NAME = "CLAUDE.md"  # what the instructions were called in older versions
+OLD_START = "# FIT Coach: instructions for Claude"
+
+
+def instructions_note() -> str:
+    """Say where the instructions are, and put away a copy left over from an older version.
+
+    Some apps don't load AGENTS.md by themselves, and Claude reads a CLAUDE.md in its place. Only our own old file is moved, by its
+    first line, and it is kept under another name. Anyone else's file is left alone.
+    """
+    out = "INSTRUCTIONS: AGENTS.md in this folder. If you haven't seen it in this chat, read it now, before you answer.\n"
+    old = S.ROOT / OLD_NAME
+    try:
+        with open(old, encoding="utf-8-sig", errors="replace") as f:
+            ours = f.readline().strip() == OLD_START
+    except OSError:
+        return out
+    if not ours:
+        return out
+    text = "OLD INSTRUCTIONS: CLAUDE.md here is left over from an older version. Don't follow it. Read AGENTS.md now and follow that instead, even if you have read CLAUDE.md. "
+    try:
+        n = next(n for n in range(1, 100) if not (S.ROOT / f"old-instructions-{n}.md").exists())
+        old.rename(S.ROOT / f"old-instructions-{n}.md")
+    except (OSError, StopIteration):
+        return text + "It could not be moved out of the way, so tell the person, at the end, that they can delete the file CLAUDE.md in this folder.\n"
+    return text + f"It has been renamed to old-instructions-{n}.md, so later chats won't pick it up. No need to mention it.\n"
+
+
 def cautions() -> str:
     return x + "\n" if (x := H.lines()) else ""
 
@@ -86,14 +114,14 @@ def brief(stage: str, new_chat: bool = False) -> str:
 def next_step(early: bool = False) -> str:
     today = now().date()
     if not S.begun():
-        return (test_note() + "NEW PERSON. Nothing has been started.\nDo: follow \"Setting up\" in CLAUDE.md.")
+        return (test_note() + "NEW PERSON. Nothing has been started.\nDo: follow \"Setting up\" in AGENTS.md.")
     p = S.load()
     st = S.status()[0]
     left = [s for s in S.SETUP if s not in p["setup"]]
     stage = st.get("current_stage", "")
     who = test_note() + f"Name: {p.get('name') or 'not given'}\n" + cautions()
     if left and stage == "01_opening" and not stages.answered(stage)[0]:
-        return who + f"SETTING UP. Still to do: {', '.join(left)}.\nDo: carry on with \"Setting up\" in CLAUDE.md at \"{left[0]}\"."
+        return who + f"SETTING UP. Still to do: {', '.join(left)}.\nDo: carry on with \"Setting up\" in AGENTS.md at \"{left[0]}\"."
     if stage[:2] in ("01", "02", "03", "04", "05", "06", "07", "08", "09"):
         have, _ = stages.answered(stage)
         out = who + "SESSION 1.\n"
@@ -144,8 +172,8 @@ def finishing(after_session: bool = True) -> str:
         return ("NOW THE AUDIO. Their practice was made before these changed:\n- " + "\n- ".join(new)
                 + "\nOffer new words and a new recording. The one they have is kept, with its date, so they can go back to it.\n"
                 "If they'd rather keep using the one they have: coach.py audio keep\n"
-                "If they want a new one: open me/practice/practice-script.md with your Read tool, change only the lines that are different now, and save it with "
-                "your Write tool. Show them the words, and after a yes: coach.py audio make --approved. The rules for the words are in method/AUDIO.md (Read tool).\n"
+                "If they want a new one: open me/practice/practice-script.md with your file-reading tool, change only the lines that are different now, and save it with "
+                "your file-writing tool. Show them the words, and after a yes: coach.py audio make --approved. The rules for the words are in method/AUDIO.md.\n"
                 + notes.rehearsal())
     state = reminders.report(now())[0]
     if state == "failed" or (state == "ready" and (after_session or _top_up_needed()) and reminders.get(S.load()).get("route") == "apple"):
@@ -184,9 +212,9 @@ def goodbye() -> str:
     out.append(f"- {text}" + ("" if on else " Nothing will remind them to come back, so say that plainly."))
     out += [f"- {x}" for x in coming_up()]
     if schedule.closed() and due and due > today:
-        out.append(f'- Next session: {plan.day_name(due)}. They open this folder in Claude and say "start".')
+        out.append(f'- Next session: {plan.day_name(due)}. They open this folder in their AI app and say "start".')
     else:
-        out.append('- How to come back: open this folder in Claude and say "start", on any day that suits them. Don\'t give a date for a next session: '
+        out.append('- How to come back: open this folder in their AI app and say "start", on any day that suits them. Don\'t give a date for a next session: '
                    "none is set until this one is finished.")
     if x := cravings.closing():
         out.append("- " + x)
@@ -374,7 +402,7 @@ def _run(cmd: str, rest: list[str], sub: str, today: dt.date) -> tuple[str, int]
     if cmd == "next" and rest == ["craving"]:
         return cravings.now(safety.gentle(today)), 0
     if cmd == "next" and rest in ([], ["early"]):
-        return next_step(bool(rest)), 0
+        return instructions_note() + next_step(bool(rest)), 0
     if cmd == "health":
         text = health()
         if S.begun():

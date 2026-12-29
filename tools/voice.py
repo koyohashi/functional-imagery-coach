@@ -1,7 +1,8 @@
 """The voice for the practice audio, and the ElevenLabs key. Standard library only.
 
 The key is typed into a small window with hidden letters. It goes from there straight into private/elevenlabs.key,
-which only this user can read. It is never printed, never put on a command line and never shown to Claude.
+which only this user can read. It is never printed, never put on a command line and never typed in the chat. The coach is told
+not to open that folder (AGENTS.md), but nothing here stops an AI app that can read the person's files.
 """
 from __future__ import annotations
 
@@ -19,19 +20,20 @@ from pathlib import Path
 import state as S
 
 KEY_FILE = S.PRIVATE / "elevenlabs.key"
+KEY_SHAPE = re.compile(r"[A-Za-z0-9_-]{20,200}")
 API = "https://api.elevenlabs.io"
 MODEL = "eleven_multilingual_v2"
 
 ASK_MAC = '''on run
   tell me to activate
-  set answer to display dialog "Paste your ElevenLabs key here. It is saved only in your coach folder. Claude does not see it." ¬
+  set answer to display dialog "Paste your ElevenLabs key here. It is saved only in your coach folder, not in the chat. The coach is told not to open it." ¬
     with title "FIT Coach" default answer "" with hidden answer buttons {"Cancel", "Save"} default button "Save" cancel button "Cancel"
   return text returned of answer
 end run'''
 
 ASK_WINDOWS = r'''Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $f = New-Object Windows.Forms.Form -Property @{Text='FIT Coach'; Width=460; Height=190; StartPosition='CenterScreen'; TopMost=$true; FormBorderStyle='FixedDialog'}
-$l = New-Object Windows.Forms.Label -Property @{Text='Paste your ElevenLabs key here. It is saved only in your coach folder. Claude does not see it.'; Left=15; Top=15; Width=420; Height=40}
+$l = New-Object Windows.Forms.Label -Property @{Text='Paste your ElevenLabs key here. It is saved only in your coach folder, not in the chat. The coach is told not to open it.'; Left=15; Top=15; Width=420; Height=40}
 $t = New-Object Windows.Forms.TextBox -Property @{Left=15; Top=60; Width=415; UseSystemPasswordChar=$true}
 $b = New-Object Windows.Forms.Button -Property @{Text='Save'; Left=350; Top=100; DialogResult='OK'}
 $f.Controls.AddRange(@($l,$t,$b)); $f.AcceptButton=$b
@@ -64,7 +66,7 @@ def ask_for_key() -> str:
 
 def save_key(key: str) -> None:
     key = key.strip()
-    if not re.fullmatch(r"[A-Za-z0-9_-]{20,200}", key):
+    if not KEY_SHAPE.fullmatch(key):
         raise S.Problem("That doesn't look like an ElevenLabs key, so it was not saved. Copy the whole key and try again.")
     S.PRIVATE.mkdir(mode=0o700, exist_ok=True)
     if os.name != "nt":
@@ -86,9 +88,14 @@ def save_key(key: str) -> None:
 
 def read_key() -> str:
     try:
-        return KEY_FILE.read_text(encoding="ascii").strip()
+        key = KEY_FILE.read_text(encoding="ascii").strip()
     except OSError:
         raise S.Problem("No ElevenLabs key is saved. Run: coach.py voice key")
+    except ValueError:
+        key = ""
+    if not KEY_SHAPE.fullmatch(key):  # sending it would fail with an error that prints it
+        raise S.Problem("The saved ElevenLabs key is damaged. Don't open the file. Run: coach.py voice key") from None
+    return key
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -158,7 +165,7 @@ Voice Library from outside the website, so they make their own once:
 def key_command() -> str:
     save_key(ask_for_key())
     try:
-        return "The key is saved in this folder and hidden from Claude.\n" + check()
+        return "The key is saved only in this folder, and it was not shown here. Never open that file.\n" + check()
     except NotAllowed as e:
         return f"The key is saved, but: {e}"
 

@@ -299,7 +299,7 @@ def write(today: dt.date) -> None:
     st = S.status()[0]
     due_ = F.parse_date(st.get("next_contact"))
     if "09_close-session-1" not in (st.get("completed") or []):
-        part("Next session", ['Session 1 isn\'t finished yet. Carry on any day: open this folder in Claude and say "start".'])
+        part("Next session", ['Session 1 isn\'t finished yet. Carry on any day: open this folder in your AI app and say "start".'])
     elif due_:
         part("Next session", [day_name(due_) if due_ >= today else f"Whenever you're ready. It was planned for {day_name(due_)}."])
     S.write_atomic(S.ME / "plan.md", "\n".join(out))

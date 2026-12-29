@@ -23,7 +23,7 @@ source: "G p.239; B p.186; Ch.4 p.86; App. D p.219"
    (`practice_script` is filled in for you. No recording and no written practice wanted: list it under `no_answer`.)
 4. Run `coach.py save`. It checks the words, writes `me/plan.md`, and sets Session 2 for one week from today.
    Only then make the recording.
-5. Follow what it prints, and "Finishing Session 1" in `CLAUDE.md`.
+5. Follow what it prints, and "Finishing Session 1" in `AGENTS.md`.
 
 **Short route:** after 1, stop and offer the choice: leave the rest for next time, or carry on for about 10 minutes.
 If they leave, run `coach.py goodbye`. Everything here can be done next time they open the folder.

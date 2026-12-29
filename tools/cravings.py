@@ -115,7 +115,7 @@ def _pairs(these: list[dict]) -> str:
 
 def _not_yet(kinds: list[str]) -> str:
     return (f"NOT FOR THIS YET ({', '.join(kinds)}): {'; '.join(health.TEXT[k] for k in kinds)}. Until they've had that talk, don't use the picture switch to hold "
-            f"off from it. For anything else they crave, it is fine: {GUIDE} (Read tool, if it isn't printed below).")
+            f"off from it. For anything else they crave, it is fine: {GUIDE} (open it, if it isn't printed below).")
 
 
 def for_stage(stage: str) -> str:
@@ -185,5 +185,5 @@ def now(gentle: bool) -> str:
             out.append("If the switch helped and it isn't in their plan, ask if they'd like it there. If yes, put this in the same file, with their picture filled in. It is the whole list"
                        + (", and five is the most, so ask which one to leave out" if len(new) > 5 else "") + ":\n  " + json.dumps({"obstacles": new}, ensure_ascii=False))
     else:
-        out += ["", "Nothing has been set up yet, so save nothing now. Afterwards, ask if they'd like to start: \"Setting up\" in CLAUDE.md."]
+        out += ["", "Nothing has been set up yet, so save nothing now. Afterwards, ask if they'd like to start: \"Setting up\" in AGENTS.md."]
     return "\n".join(out)

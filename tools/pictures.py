@@ -77,7 +77,7 @@ def _write(n: int, rel: str, new: dict, today: dt.date) -> None:
 
 
 def put(new: dict, fix: bool, today: dt.date) -> str:
-    """Save what they said about a picture, as a new one unless it is clearly the one in use. Returns a line for Claude."""
+    """Save what they said about a picture, as a new one unless it is clearly the one in use. Returns a line for the coach."""
     have = files()
     script = new.get("scene_script")
     if not have:

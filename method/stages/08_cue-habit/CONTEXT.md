@@ -29,4 +29,4 @@ source: "G pp.233, 239; B pp.184-185; Ch.4 p.86; LAP: Rhodes, May & Booth 2020 p
 
 **No plan** (`could` or `not_ready`): the LAP is cue, picture, and one tiny thing for today if they like. Don't mention
 a plan, steps or obstacles, and don't ask for commitment again. That waits for Session 2. If cravings have come up, you can still offer the picture switch
-(`method/stages/11_booster/references/cravings.md`, Read tool), without its step 4. *(Our addition.)*
+(`method/stages/11_booster/references/cravings.md`, open it), without its step 4. *(Our addition.)*

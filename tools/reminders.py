@@ -26,9 +26,9 @@ CALENDAR = S.ROOT / "FIT Coach reminders.ics"
 BATCH = 8
 SCRIPT = Path(__file__).with_name("reminders.js")
 
-NO_PERMISSION = """The Mac did not allow Claude to use Reminders. To fix it:
+NO_PERMISSION = """The Mac did not allow the app that runs the coach to use Reminders. To fix it:
 1. Open System Settings, then Privacy & Security, then Automation.
-2. Find Claude (or Terminal, if you use that) and switch on Reminders.
+2. Find the app you use for the coach (for example Claude, ChatGPT or Terminal) and switch on Reminders.
 3. Ask to add the reminders again.
 Or use the calendar file instead: coach.py reminders use calendar"""
 
@@ -76,7 +76,7 @@ def use(route: str) -> str:
     r.pop("stopped", None)
     S.save(data)
     return {"apple": "Reminders will go into the Reminders app, at the end of Session 1.",
-            "iphone": "At the end of Session 1 there will be a message to paste into the Claude app on the iPhone.",
+            "iphone": "At the end of Session 1 there will be a message to paste into an AI app on the iPhone that can add reminders, such as the Claude app.",
             "calendar": "A calendar file will be made at the end of Session 1.",
             "none": "No reminders. This can be changed at any time."}[route]
 
@@ -410,7 +410,7 @@ def forget() -> str:
 
 
 def iphone_message(now: dt.datetime) -> str:
-    """For someone with an iPhone and no Mac: a message for the Claude app on the phone."""
+    """For someone with an iPhone and no Mac: a message for an AI app on the phone."""
     _must_be_closed()
     r = get(S.load())
     t = practice_time(r)
@@ -419,8 +419,8 @@ def iphone_message(now: dt.datetime) -> str:
         lines.append(f'- "{schedule.PRACTICE_TITLE}", repeating every day at {t}, starting tomorrow')
     for i in _wanted(now, r, False):
         lines.append(f'- "{i["title"]}", once, on {_day(i["when"])} at {i["when"]:%H:%M}')
-    return (f'On the iPhone: 1. In Reminders, make a list called "{LIST_NAME}" (Claude can\'t make lists itself).\n'
-            "2. Open the Claude app and paste this:\n\n" + "\n".join(lines))
+    return (f'On the iPhone: 1. In Reminders, make a list called "{LIST_NAME}" (the AI app may not be able to).\n'
+            "2. Open an AI app that can add reminders (for example the Claude app) and paste this. Or add them by hand:\n\n" + "\n".join(lines))
 
 
 def report(now: dt.datetime) -> tuple[str, str]:

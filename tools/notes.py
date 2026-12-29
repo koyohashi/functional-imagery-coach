@@ -1,6 +1,6 @@
-"""The one way answers are saved. Claude writes me/answers.json; every coach.py command then files what is in it.
+"""The one way answers are saved. The coach writes me/answers.json; every coach.py command then files what is in it.
 
-Claude writes that file with its own file tool, so the person's words never go through a shell. Standard library only.
+The coach writes that file with its app's own file tool, so the person's words never go through a shell. Standard library only.
 """
 from __future__ import annotations
 
@@ -177,7 +177,7 @@ def _read() -> dict:
 
 
 def absorb(today: dt.date) -> list[str]:
-    """File what is in me/answers.json, then remove it. Returns things Claude should know."""
+    """File what is in me/answers.json, then remove it. Returns things the coach should know."""
     if not FILE.exists():
         return []
     d = _read()
@@ -497,7 +497,7 @@ def brief(stage: str, gentle: bool = False, new_chat: bool = False) -> str:
         out += [x for x in [rehearsal(), cravings.closing()] if x]
     if stage[:2] in ("10", "11") and plan.steps() and not plan.goal_step() and not health.must_wait():
         out.append("NO STEP DOES THE GOAL ITSELF YET, only preparation. Ask what the first time of really doing it could be. Save the whole list as steps, and that one as goal_step.")
-    out.append("Everything this stage needs is printed here. To open any other file, use your Read tool, never cat or another shell command.")
+    out.append("Everything this stage needs is printed here. To open any other file, use your file-reading tool if you have one, never cat or another shell command.")
     steps = stages.instructions(stage)
     if gentle:
         out.insert(0, GENTLE)

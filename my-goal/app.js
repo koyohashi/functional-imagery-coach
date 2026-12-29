@@ -39,9 +39,9 @@
   const dirty = () => store.canSave && $('note').value.trim() !== noteBase.trim()
 
   const PROBLEMS = {
-    offline: 'Not connected, so nothing new is being saved. Start serve.py again (or ask Claude to), then open the page it gives you.',
+    offline: 'Not connected, so nothing new is being saved. Start serve.py again (or ask your coach to), then open the page it gives you.',
     restarted: 'This page was opened before the last restart. Copy any unsaved note, then reload the page.',
-    unreadable: 'practice.json can’t be read, so nothing is being saved over it. Ask Claude to repair the file.',
+    unreadable: 'practice.json can’t be read, so nothing is being saved over it. Ask your coach to repair the file.',
     failed: 'That didn’t save. Please try again.',
   }
 
@@ -56,7 +56,7 @@
 
     const image = data.goalImage
     $('picture-sec').hidden = !any && !data.audio.file
-    $('picture').textContent = image.text || (image.senses.length ? '' : 'Your picture isn’t here yet. You’ll build it with Claude.')
+    $('picture').textContent = image.text || (image.senses.length ? '' : 'Your picture isn’t here yet. You’ll build it with your coach.')
     $('picture').hidden = !$('picture').textContent
     $('picture').classList.toggle('empty', !image.text)
     $('senses').replaceChildren(...image.senses.map(li))
@@ -105,7 +105,7 @@
     const row = (label, value) => { const v = el('dd', value); v.dir = 'auto'; return [el('dt', label), v] }
     $('cue').replaceChildren(
       ...(data.cue ? row('Your cue', data.cue) : []),
-      ...(over ? row('Daily reminder', `Ended on ${longDay(until)}. A check-in with Claude adds more.`)
+      ...(over ? row('Daily reminder', `Ended on ${longDay(until)}. A check-in with your coach adds more.`)
         : time ? row('Daily reminder', time + (until ? `, until ${longDay(until)}` : '') + (pretend ? '. Pretend only: this is a test copy, so nothing will arrive.' : '')) : []))
     $('cue').hidden = !$('cue').childElementCount
   }
@@ -125,7 +125,7 @@
     }
     $('steps').replaceChildren(...current.map((s) => item(s, false)))
     $('steps').hidden = !current.length
-    put($('no-step'), current.length ? '' : past.length ? 'No step coming up. You can choose the next one with Claude.' : 'No next step yet. You can choose one with Claude.')
+    put($('no-step'), current.length ? '' : past.length ? 'No step coming up. You can choose the next one with your coach.' : 'No next step yet. You can choose one with your coach.')
     $('past').replaceChildren(...past.map((s) => item(s, true)))
     $('past-box').hidden = !past.length
   }
@@ -135,7 +135,7 @@
     $('next-sec').hidden = !L.hasContent(data) && !c
     $('next-date').classList.toggle('empty', !c)
     if (!c) {
-      $('next-date').textContent = data.checkins.length ? 'Nothing planned. Open a chat with Claude any time.' : 'No date yet. You can set one with Claude.'
+      $('next-date').textContent = data.checkins.length ? 'Nothing planned. Open a chat with your coach any time.' : 'No date yet. You can set one with your coach.'
       put($('next-label'), '')
       return
     }
@@ -173,7 +173,7 @@
   audio.addEventListener('error', () => {
     if (!audioFor) return
     $('player').hidden = true
-    put($('audio-note'), 'Your audio file can’t be opened. Ask Claude to check where it’s saved.')
+    put($('audio-note'), 'Your audio file can’t be opened. Ask your coach to check where it’s saved.')
   })
   $('play').addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause() })
   $('seek').addEventListener('input', () => { audio.currentTime = Number($('seek').value) })
@@ -225,9 +225,9 @@
   }
 
   function drawNotice() {
-    const message = !store.canSave ? 'You can look but not tick yet. To save, ask Claude to “open my goal page”, or run python3 serve.py in this folder.'
+    const message = !store.canSave ? 'You can look but not tick yet. To save, ask your coach to “open my goal page”, or run python3 serve.py in this folder.'
       : problem ? PROBLEMS[problem]
-      : !dataOk ? 'Your goal isn’t showing, because data.js isn’t here yet or can’t be read. Ask Claude to open your goal page.' : ''
+      : !dataOk ? 'Your goal isn’t showing, because data.js isn’t here yet or can’t be read. Ask your coach to open your goal page.' : ''
     if ($('notice').textContent !== message) put($('notice'), message)
   }
 
@@ -241,7 +241,7 @@
     drawSteps()
     drawNextCheckin()
     drawNotice()
-    $('foot').textContent = store.canSave ? 'Your ticks and notes are saved in practice.json on this computer. Claude reads them when you next chat, and not before.' : ''
+    $('foot').textContent = store.canSave ? 'Your ticks and notes are saved in practice.json on this computer. Your coach reads them when you next chat, and not before.' : ''
   }
   const focusDay = (day) => { const b = $('cal').querySelector(`[data-day="${day}"]`); if (b) b.focus() }
 

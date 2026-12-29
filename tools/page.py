@@ -65,7 +65,7 @@ def read_ticks() -> int:
 
 
 def tick(day: str, note: str | None, done: bool, today: dt.date) -> str:
-    """Record a practice the person told Claude about, in the same place the page uses."""
+    """Record a practice the person told the coach about, in the same place the page uses."""
     d = F.parse_date(day)
     if d is None or d > today:
         raise S.Problem("Give a day up to today, like 2026-01-31.")

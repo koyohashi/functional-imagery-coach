@@ -23,7 +23,7 @@ Their plan, last time's numbers and the last sessions are printed above. The thr
      reasons again; change what needs changing; redo the parts of the first session that would help → `six-rs`
    - Doing the plan, but results have stalled: the plateau guide → `plateau`
    - Cravings or urges: ask how the picture switch went, then do it once together or adjust it. Not tried yet: offer it. The guide is printed below. If it
-     isn't, open `method/stages/11_booster/references/cravings.md` with your Read tool. Its if-then goes in `obstacles`, the whole list → `cravings-buster`
+     isn't, open `method/stages/11_booster/references/cravings.md` with your file-reading tool. Its if-then goes in `obstacles`, the whole list → `cravings-buster`
    - A bad day or a slip: the bad day guide → `setback`
    - Otherwise → `none`
 5. Ask if there's anything to add or change. Picture the first step and it going well. → `subgoal`, a few words about it
@@ -38,4 +38,4 @@ Their plan, last time's numbers and the last sessions are printed above. The thr
 7. Ask who is supporting them. → `support`
 8. Ask how sure they are of keeping to the whole plan for the coming week, 0 to 100. → `confidence`. Ask what is behind the number, and wait. Never
    give a reason of your own first. Compare it with last time's only if both were about the same thing: it says so above. If they say how much it matters as a number: → `importance`. Sum up, worries first and hopes last.
-9. Run `coach.py save`. Then follow "After any later session" in `CLAUDE.md`.
+9. Run `coach.py save`. Then follow "After any later session" in `AGENTS.md`.

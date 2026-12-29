@@ -6,7 +6,7 @@ The timing works out by itself, because the pauses stretch to fit the voice.
 ## 1. Write the words
 The form to fill in is `method/templates/practice-script.md`. Write it to `me/practice/practice-script.md` with every `{{ }}` filled.
 In the last stage of Session 1 it is printed for you. To change words that are already there, open `me/practice/practice-script.md` with your
-Read tool first, and change only the lines that are different now. The old words are kept with their date.
+file-reading tool first, and change only the lines that are different now. The old words are kept with their date.
 
 - Use **their details and words**. The helper prints them under "For the recording". Add nothing to the picture.
 - **The goal picture is the heart of it.** Use the lines of their own scene, as many as fit, not a summary of them.
@@ -28,7 +28,7 @@ has to be asked first, rehearse that talk, never stopping or cutting down.
 
 `coach.py audio check` says LOOK AGAIN if their picture or that step seems to be missing. Read it over, and change it if so.
 
-Write the file with your file tool. To check the length before the end of the session: `coach.py audio check`.
+Write the file with your file-writing tool. To check the length before the end of the session: `coach.py audio check`.
 
 ## 2. Show them
 Show the whole script in the chat, without the pause marks. Ask what they'd like to change. Any change after
